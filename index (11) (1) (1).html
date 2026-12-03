@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E4E8F1">
+<title>Diamond Rewards Pro</title>
+<script>try{if(localStorage.getItem("dr_session")!=="1"||!localStorage.getItem("dr_acct"))document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
+<style>
+/* ===== Neomorphism (Soft UI) ===== */
+:root{
+  --bg:#E4E8F1;--hi:#FFFFFF;--lo:#B8C0D4;
+  --ink:#3B3F5C;--mute:#6B7196;
+  --purple:#7C3AED;--cyan:#0891B2;--gold:#B7791F;
+  --raise:8px 8px 18px var(--lo),-8px -8px 18px var(--hi);
+  --raise-s:4px 4px 9px var(--lo),-4px -4px 9px var(--hi);
+  --press:inset 5px 5px 10px var(--lo),inset -5px -5px 10px var(--hi);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+.bar{display:flex;gap:16px}
+.pill{flex:1;text-align:center;padding:12px;font-size:20px;font-weight:700;background:var(--bg);box-shadow:var(--press);border-radius:30px}
+#tvCoins{color:var(--gold)}#tvDiamonds{color:var(--cyan)}
+h1{margin:18px 0 14px;text-align:center;font-size:22px;letter-spacing:.08em;color:#5B4B9A;text-shadow:1px 1px 0 var(--hi),-1px -1px 2px rgba(184,192,212,.6)}
+h2.sec{margin:4px 0 14px;font-size:19px;color:var(--ink)}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.panel{flex:1;display:flex;flex-direction:column}
+.panel.center{align-items:center}
+
+.card{flex:1;min-height:88px;margin-bottom:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;font:inherit;color:var(--ink);cursor:pointer;background:var(--bg);border:0;border-radius:26px;box-shadow:var(--raise);transition:box-shadow .2s,transform .15s}
+.card:last-child{margin-bottom:0}
+.card b{font-size:22px}.card span{font-size:13px;color:var(--mute)}
+.card.gold b{color:var(--gold)}
+.card:active{box-shadow:var(--press);transform:scale(.98)}
+.back{align-self:flex-start;background:var(--bg);border:0;border-radius:20px;color:var(--mute);font:inherit;font-size:16px;padding:8px 16px;cursor:pointer;box-shadow:var(--raise-s);transition:box-shadow .2s,transform .15s}
+.back:active{box-shadow:var(--press)}
+.btn{width:100%;height:58px;margin-top:28px;border:0;border-radius:30px;cursor:pointer;background:var(--bg);color:var(--purple);font:inherit;font-size:16px;font-weight:800;box-shadow:var(--raise);transition:box-shadow .2s,transform .15s}
+.btn:not(:disabled):active{box-shadow:var(--press);transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:default;box-shadow:var(--press)}
+.btn:focus-visible,.card:focus-visible,.back:focus-visible,.apple:focus-visible,.mini:focus-visible,.bnav button:focus-visible,.hist:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.pointer{margin-top:12px;font-size:30px;color:var(--gold);line-height:1}
+#wheelBox{position:relative;width:min(300px,86vw);aspect-ratio:1;padding:12px;border-radius:50%;background:var(--bg);box-shadow:var(--raise)}
+#wheel{width:100%;height:100%;display:block;border-radius:50%}
+#scratchBox{position:relative;width:min(300px,86vw);height:180px;margin-top:40px}
+#scratchReward{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);box-shadow:var(--press);border-radius:24px;color:var(--gold);font-size:40px;font-weight:700}
+#scratch{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:24px}
+#appleInfo{margin:16px 0;padding:10px 18px;border-radius:20px;text-align:center;background:var(--bg);box-shadow:var(--press);color:var(--mute)}
+#grid{display:grid;grid-template-columns:repeat(3,96px);gap:16px}
+.apple{width:96px;height:96px;font-size:38px;line-height:1.1;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--bg);border:0;border-radius:24px;color:var(--ink);cursor:pointer;box-shadow:var(--raise-s);transition:opacity .3s,box-shadow .2s,transform .15s}
+.apple:active{box-shadow:var(--press)}
+.apple.pop{font-size:20px;box-shadow:var(--press);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+.apple.dim{opacity:.45}
+@keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+footer{margin-top:12px;text-align:center;font-size:11px;color:var(--mute)}
+
+.veil{position:fixed;inset:0;background:rgba(190,198,218,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+.dlg{width:100%;max-width:340px;background:var(--bg);border-radius:28px;padding:24px;box-shadow:12px 12px 28px var(--lo),-8px -8px 20px var(--hi)}
+.dlg h2{margin:0 0 8px;font-size:20px;color:var(--ink)}
+.dlg p{margin:0 0 18px;color:var(--mute);line-height:1.45;white-space:pre-line}
+.dlg .row{display:flex;justify-content:flex-end;gap:10px}
+.dlg button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--bg);color:var(--mute);box-shadow:var(--raise-s)}
+.dlg button:active{box-shadow:var(--press)}
+.dlg button.main{color:var(--purple)}
+.meter{height:12px;border-radius:6px;background:var(--bg);box-shadow:var(--press);overflow:hidden;margin:0 0 18px}
+.meter i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--purple),var(--cyan))}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--bg);box-shadow:var(--raise-s);color:var(--ink);padding:10px 18px;border-radius:22px;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+
+/* ===== নিচের বার, স্টোর, কার্ট, ওয়ালেট ===== */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:440px;margin:0 auto;display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -6px 16px rgba(184,192,212,.7),0 -2px 0 var(--hi)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;background:var(--bg);border:0;color:var(--mute);font:inherit;font-size:11px;cursor:pointer;position:relative;box-shadow:var(--raise-s);transition:box-shadow .2s}
+.bnav button .ic{font-size:20px}
+.bnav button.on{box-shadow:var(--press);color:var(--purple);font-weight:700}
+.bnav .bdg{position:absolute;top:2px;right:16%;min-width:17px;height:17px;padding:0 4px;background:#EF4444;border-radius:9px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}
+.appcard{display:flex;gap:12px;align-items:center;width:100%;padding:14px;margin-bottom:16px;border-radius:24px;background:var(--bg);box-shadow:var(--raise)}
+.appcard .aicon{width:56px;height:56px;border-radius:16px;flex-shrink:0;background:var(--bg);box-shadow:var(--press);display:flex;align-items:center;justify-content:center;font-size:28px}
+.appcard .ainfo{flex:1;min-width:0}
+.appcard .ainfo b{font-size:15px;display:block;color:var(--ink)}
+.appcard .ainfo p{margin:2px 0 6px;font-size:12px;color:var(--mute);line-height:1.35}
+.appcard .price{font-size:12px;font-weight:700;color:var(--gold)}
+.mini{border:0;border-radius:14px;padding:9px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--purple);box-shadow:var(--raise-s);transition:box-shadow .2s}
+.mini:active{box-shadow:var(--press)}
+.mini.ghost{color:var(--mute);box-shadow:var(--press)}
+.mini.owned{color:#15803D}
+.walletbox{padding:20px;border-radius:26px;background:var(--bg);box-shadow:var(--raise);text-align:center;margin-bottom:18px}
+.walletbox .wb{display:flex;justify-content:space-around}
+.walletbox .wb div{font-size:26px;font-weight:700}
+.walletbox small{color:var(--mute)}
+.empty{padding:30px 10px;text-align:center;color:var(--mute);font-size:14px}
+.phist{font-size:13px;color:var(--mute);line-height:1.6;margin:0;padding:0;list-style:none}
+.phist li{padding:8px 0;border-bottom:1px solid rgba(184,192,212,.5)}
+.cartrow{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(184,192,212,.5);font-size:14px}
+.cartrow button{background:none;border:0;color:#DC2626;font-size:18px;cursor:pointer}
+#cartTotal{margin-top:12px;font-size:15px;font-weight:700;color:var(--gold)}
+
+.field{display:block;width:100%;margin:0 0 14px}
+.field span{display:block;font-size:12px;color:var(--mute);margin:0 0 6px 6px}
+.field input{width:100%;padding:13px 16px;border:0;border-radius:16px;background:var(--bg);box-shadow:var(--press);color:var(--ink);font:inherit;font-size:15px;outline:none}
+.field input:focus-visible{outline:2px solid var(--purple)}
+.numbox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:20px;background:var(--bg);box-shadow:var(--press);margin:10px 0 4px}
+.numbox b{font-size:20px;letter-spacing:.04em;color:var(--ink)}
+.steps{margin:0 0 16px;padding-left:20px;font-size:13px;color:var(--mute);line-height:1.7}
+.note{font-size:12px;color:var(--mute);line-height:1.5;margin:0 0 14px}
+.chips{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.chips .mini{flex:1;min-width:60px;padding:10px 0}
+.appcard{flex-wrap:wrap;flex-direction:column;align-items:stretch;gap:12px}
+.aic{display:flex;gap:12px;align-items:center}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ftype{padding:7px 14px;border-radius:18px;background:var(--bg);box-shadow:var(--press);color:var(--mute);font-size:12px;font-weight:700;white-space:nowrap}
+.buy{border:0;border-radius:16px;padding:12px 18px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;color:#7A4A00;background:linear-gradient(135deg,#FDE68A,#F59E0B);box-shadow:4px 4px 9px rgba(184,192,212,.9),-3px -3px 8px #fff;transition:transform .15s}
+.buy:active{transform:scale(.96)}
+.buy.green{color:#065F46;background:linear-gradient(135deg,#6EE7B7,#10B981)}
+.buy.grey{color:var(--mute);background:var(--bg);box-shadow:var(--press)}
+.vid{width:100%;border-radius:18px;overflow:hidden;box-shadow:var(--press);margin-top:2px}
+.vid video,.vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.size{display:block;font-size:11px;color:var(--mute);margin:-2px 0 4px}
+.field textarea{width:100%;min-height:90px;padding:12px 14px;border:0;border-radius:16px;background:var(--bg);box-shadow:var(--press);color:var(--ink);font:12px/1.4 ui-monospace,monospace;resize:vertical;outline:none}
+.admrow{display:flex;gap:8px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(184,192,212,.5);font-size:13px}
+.admrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btns2{display:flex;gap:10px}.btns2 .btn{margin-top:10px;height:48px;font-size:14px}
+.aicon img{width:100%;height:100%;object-fit:cover;display:block;border-radius:16px}
+.lbrow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:18px;background:var(--bg);box-shadow:var(--raise-s)}
+.lbrow b{width:34px;font-size:18px}
+.lbrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.lbrow em{font-style:normal;font-size:13px;color:var(--gold);font-weight:700}
+.lbrow.me{box-shadow:var(--press);color:var(--purple)}
+.lbrow em{text-align:right;line-height:1.3}
+.lbrow em small{display:block;font-size:11px;color:var(--cyan)}
+.lbrow .av{width:38px;height:38px;font-size:16px}
+.av{border:0;padding:0;border-radius:50%;flex-shrink:0;background:var(--bg);box-shadow:var(--press);overflow:hidden;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:800;color:var(--purple)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.big{width:64px;height:64px;font-size:26px;cursor:pointer}
+.gap{margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--bg);box-shadow:var(--press);font-size:13px;color:var(--ink);line-height:1.5}
+/* ===== লগিন স্ক্রিন ===== */
+#auth{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+html.locked #auth{display:flex}
+html.locked #app,html.locked #bnav,html.locked #toast{display:none}
+.acard{width:100%;max-width:380px;margin:auto;padding:26px 22px;border-radius:30px;background:var(--bg);box-shadow:var(--raise);animation:rise .4s cubic-bezier(.34,1.56,.64,1)}
+.acard h2{margin:0 0 4px;text-align:center;font-size:21px;color:#5B4B9A}
+.acard .sub{margin:0 0 18px;text-align:center;font-size:13px;color:var(--mute)}
+.pick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 18px}
+.pick .av{width:96px;height:96px;font-size:34px;cursor:pointer}
+.pick small{font-size:12px;color:var(--mute)}
+.avwrap{position:relative;display:block;width:96px;height:96px;cursor:pointer;flex-shrink:0}
+.avwrap input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;z-index:2}
+.avwrap .av{width:100%;height:100%}
+.aerr{min-height:18px;margin:2px 0 0;font-size:13px;color:#DC2626;text-align:center}
+.alink{display:block;margin:14px auto 0;background:none;border:0;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;text-decoration:underline}
+.pwrow{position:relative}
+.pwrow input{padding-right:48px}
+.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer;padding:6px 10px}
+.bnav{gap:6px;padding-left:8px;padding-right:8px}
+.bnav button{font-size:10px;padding:8px 2px}
+/* ===== অ্যানিমেশন ===== */
+.panel{animation:enter .35s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.veil{animation:fade .2s}
+.dlg{animation:rise .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(30px) scale(.85)}}
+.fx{position:fixed;overflow:hidden;pointer-events:none;z-index:45}
+.fx i{position:absolute;border-radius:50%;background:rgba(124,58,237,.22)}
+.bit{position:fixed;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:25}
+.hist{margin-top:16px;padding:14px;border-radius:22px;cursor:pointer;color:var(--purple);font:inherit;font-weight:700;background:var(--bg);border:0;box-shadow:var(--raise-s);transition:box-shadow .2s,transform .15s}
+.hist:active{box-shadow:var(--press);transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.apple.pop{animation:none}#wheel{transition:none!important}.panel,.veil,.dlg{animation:none}}
+
+/* ===== থ্রি ডট বাটন + সাইড মেনু ===== */
+.bar{align-items:stretch}
+.dots{flex:none;width:50px;border:0;border-radius:26px;background:var(--bg);box-shadow:var(--raise-s);color:var(--ink);font:inherit;font-size:28px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,transform .15s}
+.dots:active,.dots[aria-expanded="true"]{box-shadow:var(--press);color:var(--purple)}
+#dveil{position:fixed;inset:0;z-index:40;background:rgba(120,128,160,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
+#dveil.on{opacity:1}
+#drawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(320px,86vw);display:flex;flex-direction:column;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-radius:30px 0 0 30px;box-shadow:-14px 0 34px rgba(110,120,150,.5),-3px 0 0 var(--hi);transform:translateX(104%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+#drawer.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+html.locked #drawer,html.locked #dveil{display:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:0 2px}
+.dhead b{font-size:14px;letter-spacing:.07em;color:#5B4B9A;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dx{margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);box-shadow:var(--raise-s);color:var(--mute);font:inherit;font-size:17px;cursor:pointer}
+.dx:active{box-shadow:var(--press)}
+.dprof{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:22px;background:var(--bg);box-shadow:var(--raise-s);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.dprof:active{box-shadow:var(--press)}
+.dprof .av{width:46px;height:46px;font-size:18px}
+.dprof .dtxt{flex:1;min-width:0}
+.dprof .dtxt b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dprof small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.dprof i,.mi i{margin-left:auto;font-style:normal;color:var(--mute);font-size:20px}
+.dmenu{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:6px 6px 2px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:7px 12px;margin-bottom:9px;border:0;border-radius:18px;background:var(--bg);box-shadow:var(--raise-s);font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;transition:box-shadow .2s}
+.mi .mic{flex:none;width:34px;height:34px;border-radius:12px;box-shadow:var(--press);display:flex;align-items:center;justify-content:center;font-size:18px}
+.mi:active,.mi.on{box-shadow:var(--press)}
+.mi.on{color:var(--purple)}
+.dbal{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:20px;box-shadow:var(--press);font-weight:800;font-size:17px}
+.dbal span:first-child{color:var(--gold)}.dbal span:last-child{color:var(--cyan)}
+.dout{width:100%;padding:12px;border:0;border-radius:18px;background:var(--bg);box-shadow:var(--raise-s);color:#DC2626;font:inherit;font-weight:700;cursor:pointer}
+.dout:active{box-shadow:var(--press)}
+.dots:focus-visible,.dx:focus-visible,.dprof:focus-visible,.mi:focus-visible,.dout:focus-visible,.linkrow:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+/* ===== নতুন পেজ ===== */
+.back+h2.sec{margin-top:14px}
+.ncard{padding:16px;margin-bottom:14px;border-radius:22px;background:var(--bg);box-shadow:var(--raise-s)}
+.ncard b{display:block;margin-bottom:4px}
+.ncard p{margin:0 0 6px;font-size:13px;color:var(--mute);line-height:1.5;white-space:pre-line}
+.ncard small{font-size:11px;color:var(--mute)}
+.big{font-size:46px;font-weight:800;color:var(--purple);text-align:center;line-height:1.2}
+.qh{display:block;margin:6px 0 8px;font-size:13px;color:var(--ink)}
+.mini.sel{box-shadow:var(--press);color:var(--cyan)}
+#arType .mini{flex:0 0 auto;padding:10px 14px}
+#arMsg{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.srch{display:flex;gap:10px;margin:0 0 12px}
+.srch input{flex:1;min-width:0;padding:12px 14px;border:0;border-radius:16px;background:var(--bg);box-shadow:var(--press);color:var(--ink);font:inherit;font-size:14px;outline:none}
+.srch input:focus-visible{outline:2px solid var(--purple)}
+.logo96{width:96px;height:96px;margin-top:10px;border-radius:28px;background:var(--bg);box-shadow:var(--press);display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden}
+.logo96 img{width:100%;height:100%;object-fit:cover}
+.linkrow{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;margin-bottom:12px;border:0;border-radius:18px;background:var(--bg);box-shadow:var(--raise-s);font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.linkrow:active{box-shadow:var(--press)}
+@media (prefers-reduced-motion:reduce){#drawer,#dveil{transition:none}}
+</style>
+</head>
+<body>
+<div id="auth" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="acard">
+    <h2 id="aTitle">💎 DIAMOND REWARDS PRO</h2>
+    <p class="sub" id="aSub"></p>
+    <div class="pick" id="aPick">
+      <div class="avwrap" id="aPickWrap" role="button" tabindex="0" aria-label="প্রোফাইল ছবি বাছুন"><span class="av" id="aAv">📷</span><input type="file" id="aFile" accept="image/*" style="display:none" aria-hidden="true"></div>
+      <small>গ্যালারি থেকে প্রোফাইল ছবি বাছুন (ট্যাপ করুন)</small>
+    </div>
+    <label class="field" id="aNameBox"><span>আপনার নাম</span><input id="aName" maxlength="20" autocomplete="name" placeholder="যেমন রাকিব"></label>
+    <label class="field"><span>জিমেইল (Gmail)</span><input id="aMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="example@gmail.com"></label>
+    <label class="field"><span>পাসওয়ার্ড (আপনার ইচ্ছামতো, কমপক্ষে ৬ অক্ষর)</span>
+      <div class="pwrow"><input id="aPass" type="password" autocomplete="current-password" placeholder="••••••"><button type="button" id="aEye" aria-label="পাসওয়ার্ড দেখুন">👁️</button></div>
+    </label>
+    <div class="aerr" id="aErr" role="alert"></div>
+    <button class="btn" id="aGo" style="margin-top:10px"></button>
+    <button class="alink" id="aReset" type="button" hidden>পাসওয়ার্ড ভুলে গেছেন? অ্যাকাউন্ট রিসেট</button>
+  </div>
+</div>
+<div id="app">
+  <div class="bar"><div class="pill" id="tvDiamonds">💎 0</div><div class="pill" id="tvCoins">🪙 0</div><button class="dots" id="btnMenu" type="button" aria-label="মেনু খুলুন" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">⋮</button></div>
+  <h1>DIAMOND REWARDS PRO</h1>
+  <main>
+    <section class="panel" id="home">
+      <button class="card" id="cardSpin"><b>🎡 SPIN WHEEL</b><span>Watch a video &amp; spin for rewards</span></button>
+      <button class="card" id="cardScratch"><b>🎟️ SCRATCH CARD</b><span>Scratch to reveal your reward</span></button>
+      <button class="card" id="cardApple"><b>🍏 PICK APPLE</b><span>Pick an apple &amp; try your luck</span></button>
+      <button class="card gold" id="cardDaily"><b>🎁 DAILY BONUS</b><span>One lucky box every day</span></button>
+    </section>
+    <section class="panel center" id="spin" hidden>
+      <button class="back">← Back</button>
+      <div class="pointer">▼</div>
+      <div id="wheelBox"><canvas id="wheel"></canvas></div>
+      <button class="btn" id="btnSpin">SPIN NOW (WATCH AD)</button>
+    </section>
+    <section class="panel center" id="scratchP" hidden>
+      <button class="back">← Back</button>
+      <div id="scratchBox"><div id="scratchReward">?</div><canvas id="scratch"></canvas></div>
+      <button class="btn" id="btnScratch" style="margin-top:40px">GET CARD (WATCH AD)</button>
+    </section>
+    <section class="panel center" id="appleP" hidden>
+      <button class="back">← Back</button>
+      <div id="appleInfo">Pick an apple (watch a short ad)</div>
+      <div id="grid"></div>
+      <button class="btn" id="btnAgain" style="margin-top:32px" hidden>PLAY AGAIN</button>
+    </section>
+
+    <section class="panel" id="store" hidden>
+      <h2 class="sec">🏪 স্টোর</h2>
+      <div id="appList"></div>
+    </section>
+
+    <section class="panel" id="cart" hidden>
+      <h2 class="sec">🛒 কার্ট</h2>
+      <div id="cartList"></div>
+      <div id="cartTotal" hidden></div>
+      <button class="btn" id="btnBuy" style="margin-top:20px" hidden>কিনুন</button>
+    </section>
+
+    <section class="panel" id="wallet" hidden>
+      <h2 class="sec">👛 ওয়ালেট</h2>
+      <div class="walletbox">
+        <div class="wb"><div id="wD" style="color:var(--cyan)">💎 0</div><div id="wC" style="color:var(--gold)">🪙 0</div></div>
+        <small>গেম খেলে রিওয়ার্ড জমান, স্টোর থেকে অ্যাপ কিনুন</small>
+      </div>
+      <h2 class="sec" style="font-size:15px">📦 আমার কেনা অ্যাপসমূহ</h2>
+      <ul class="phist" id="ownedList"></ul>
+      <h2 class="sec" style="font-size:15px;margin-top:18px">🧾 কেনাকাটার হিস্টোরি</h2>
+      <ul class="phist" id="payList"></ul>
+    </section>
+
+    <section class="panel" id="deposit" hidden>
+      <h2 class="sec">💳 ডিপোজিট (নগদ)</h2>
+      <div class="walletbox" style="text-align:left">
+        <small>শুধু নগদ (Nagad) — Send Money করুন এই নাম্বারে:</small>
+        <div class="numbox"><b id="depNum">01778756625</b><button class="mini" id="depCopy">কপি</button></div>
+      </div>
+      <ol class="steps">
+        <li>নগদ অ্যাপ থেকে উপরের নাম্বারে Send Money করুন।</li>
+        <li>নিচে টাকার পরিমাণ, আপনার নগদ নাম্বার ও TrxID লিখে জমা দিন।</li>
+        <li>যাচাই শেষে ভার্চুয়াল কয়েন/ডায়মন্ড যোগ করা হবে।</li>
+      </ol>
+      <h2 class="sec" style="font-size:15px">🪙 কয়েন প্যাকেজ</h2>
+      <div class="chips" id="depChips"></div>
+      <div class="gap" id="depGet">প্যাকেজ বেছে নিন বা টাকার পরিমাণ লিখুন।</div>
+      <label class="field"><span>টাকার পরিমাণ (৳)</span><input id="depAmt" type="number" inputmode="numeric" min="10" placeholder="যেমন 100"></label>
+      <label class="field"><span>আপনার নগদ নাম্বার</span><input id="depFrom" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX"></label>
+      <label class="field"><span>Transaction ID (TrxID)</span><input id="depTrx" type="text" maxlength="20" autocapitalize="characters" placeholder="যেমন 8N7A6D5E"></label>
+      <p class="note">⚠️ কয়েন ও ডায়মন্ড ভার্চুয়াল আইটেম, এগুলো টাকায় তোলা বা ফেরত নেওয়া যায় না। ডিপোজিট ফেরতযোগ্য নয়। ভুল নাম্বারে পাঠালে দায় অ্যাপের নয়। আপনার জমা দেওয়া অনুরোধ শুধু এই ফোনে সেভ থাকে, নিজে থেকে কয়েন যোগ হয় না।</p>
+      <button class="btn" id="depSubmit" style="margin-top:4px">অনুরোধ জমা দিন</button>
+      <h2 class="sec" style="font-size:15px;margin-top:22px">🧾 আমার ডিপোজিট অনুরোধ</h2>
+      <ul class="phist" id="depList"></ul>
+    </section>
+
+    <section class="panel" id="board" hidden>
+      <h2 class="sec">🏆 লিডারবোর্ড</h2>
+      <div class="walletbox" style="text-align:left">
+        <small>আপনার ID (অ্যাডমিনকে এটি দিলে উপহার পাঠাতে পারবে):</small>
+        <div class="numbox"><b id="myId" style="font-size:18px"></b><button class="mini" id="myCopy">কপি</button></div>
+        <div style="display:flex;align-items:flex-end;gap:14px;margin-top:14px">
+          <label class="avwrap" style="width:64px;height:64px"><span class="av big" id="myAv"></span><input type="file" id="myFile" accept="image/*" aria-label="ছবি বদলান"></label>
+          <label class="field" style="margin:0;flex:1"><span>আপনার নাম (সবাই দেখতে পাবে)</span><input id="myName" maxlength="20"></label>
+        </div>
+        <small id="myMail" style="display:block;margin-top:8px"></small>
+        <div class="btns2"><button class="btn" id="mySave">সেভ করুন</button><button class="btn" id="myOut" style="color:#DC2626">লগআউট</button></div>
+      </div>
+      <p class="note">লিডারবোর্ডে আপনার নাম, ছবি, কয়েন ও ডায়মন্ড সবাই দেখতে পাবে। যার কয়েন বেশি সে উপরে থাকবে, কয়েন সমান হলে ডায়মন্ড দেখা হবে।</p>
+      <div class="srch" id="rankAnchor"><input id="lbQ" placeholder="UID দিয়ে ইউজার খুঁজুন" autocomplete="off" autocapitalize="none" aria-label="UID দিয়ে খুঁজুন"><button class="mini" id="lbGo" type="button">খুঁজুন</button></div>
+      <div id="lbFound"></div>
+      <div id="lbList"></div>
+    </section>
+
+    <section class="panel" id="notif" hidden>
+      <button class="back">← Back</button>
+      <h2 class="sec">🔔 নোটিফিকেশন</h2>
+      <div id="notifList"></div>
+    </section>
+
+    <section class="panel" id="redeem" hidden>
+      <button class="back">← Back</button>
+      <h2 class="sec">🎁 রিডিম কোড</h2>
+      <div class="walletbox" style="text-align:left">
+        <small>কোড বসান আর কয়েন নিন</small>
+        <label class="field" style="margin:12px 0 0"><span>কোড</span><input id="rdCode" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="কোড লিখুন"></label>
+      </div>
+      <button class="btn" id="rdGo" style="margin-top:4px">রিডিম করুন</button>
+    </section>
+
+    <section class="panel" id="refer" hidden>
+      <button class="back">← Back</button>
+      <h2 class="sec">👥 রেফার করে কয়েন আয় করুন</h2>
+      <p class="note" id="refNote"></p>
+      <div class="walletbox"><small>জয়েন করেছে</small><div class="big" id="refCount">0</div><small>ইউজার</small></div>
+      <div class="numbox"><b id="refLink" style="font-size:12px;letter-spacing:0;word-break:break-all;min-width:0"></b></div>
+      <button class="btn" id="refCopy" style="margin-top:14px">লিংক কপি</button>
+    </section>
+
+    <section class="panel" id="appreq" hidden>
+      <button class="back">← Back</button>
+      <h2 class="sec">💬 আপনি কি অ্যাপ চান?</h2>
+      <p class="note">কেমন ওয়েবসাইট বা অ্যাপ চান লিখে পাঠান। অ্যাডমিন দেখবেন।</p>
+      <b class="qh">কী ধরনের চান?</b>
+      <div class="chips" id="arType"></div>
+      <b class="qh">কেমন চান?</b>
+      <div class="chips" id="arKind"></div>
+      <label class="field"><span>আপনার অনুরোধ</span><textarea id="arMsg" maxlength="500" placeholder="যেমন: আমি একটা অ্যালার্ম অ্যাপ চাই..."></textarea></label>
+      <button class="btn" id="arGo" style="margin-top:4px">পাঠান</button>
+      <p class="note" style="margin-top:12px">⚠️ গালাগালি বা খারাপ ভাষা লিখলে অ্যাকাউন্ট ব্লক হতে পারে।</p>
+    </section>
+
+    <section class="panel" id="subs" hidden>
+      <button class="back">← Back</button>
+      <h2 class="sec">⭐ সাবস্ক্রিপশন</h2>
+      <div class="gap" id="subStat"></div>
+      <div id="subList"></div>
+    </section>
+
+    <section class="panel center" id="dev" hidden>
+      <button class="back">← Back</button>
+      <div class="logo96" id="devLogo">💎</div>
+      <h2 class="sec" id="devTitle" style="margin:14px 0 2px;letter-spacing:.1em;color:#5B4B9A;text-align:center"></h2>
+      <p class="note" style="text-align:center">আমাদের সব লিংক</p>
+      <div id="devLinks" style="width:100%"></div>
+    </section>
+  </main>
+  <footer>Luck-based game for entertainment only. Coins &amp; diamonds are virtual items with no cash value and cannot be withdrawn.</footer>
+</div>
+
+<nav class="bnav" id="bnav">
+  <button data-p="home" class="on"><span class="ic">🏠</span>হোম</button>
+  <button data-p="store"><span class="ic">🏪</span>স্টোর</button>
+  <button data-p="cart"><span class="ic">🛒</span>কার্ট<span class="bdg" id="cartBadge" hidden>0</span></button>
+  <button data-p="wallet"><span class="ic">👛</span>ওয়ালেট</button>
+  <button data-p="deposit"><span class="ic">💳</span>ডিপোজিট</button>
+  <button data-p="board"><span class="ic">🏆</span>লিডার</button>
+</nav>
+
+<div id="dveil" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="মেনু">
+  <div class="dhead"><span style="font-size:22px">💎</span><b id="dTitle">DIAMOND REWARDS PRO</b><button class="dx" id="dClose" type="button" aria-label="মেনু বন্ধ করুন">✕</button></div>
+  <button class="dprof" id="dProf" type="button"><span id="dAvBox" style="display:flex"></span><span class="dtxt"><b id="dName"></b><small>অ্যাকাউন্ট দেখুন</small></span><i>›</i></button>
+  <nav class="dmenu" id="dMenu"></nav>
+  <div class="dbal"><span>🪙 <b id="dCoin">0</b></span><span>💎 <b id="dDia">0</b></span></div>
+  <button class="dout" id="dOut" type="button">🚪 লগআউট</button>
+</aside>
+
+<div id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* ছবি → ছোট গোল-করার উপযোগী বর্গ JPEG (লিডারবোর্ডে সবার কাছে যায়, তাই ছোট রাখা হয়) */
+  window.DR_toAvatar = file => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const S = 80, c = document.createElement("canvas"); c.width = c.height = S;
+      const m = Math.min(im.width, im.height);
+      c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.8));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); };
+    im.src = url;
+  });
+
+  if (!document.documentElement.classList.contains("locked")) return;
+
+  let acct = null;
+  try { acct = JSON.parse(get("dr_acct")); } catch (e) {}
+  if (!acct || !acct.email || !acct.hash) acct = null;
+  const registering = !acct;
+  let photo = "";
+
+  async function hashPw(pw, salt) {
+    const s = salt + "|" + pw;
+    if (window.crypto && crypto.subtle) {
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return "s:" + Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+    }
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return "f:" + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  const err = m => { $("aErr").textContent = m || ""; };
+  const setAv = src => {
+    const b = $("aAv"); b.innerHTML = "";
+    if (src) { const im = document.createElement("img"); im.src = src; im.alt = ""; b.appendChild(im); } else b.textContent = "📷";
+  };
+
+  /* স্ক্রিন সাজানো */
+  $("aGo").textContent = registering ? "অ্যাকাউন্ট খুলে ঢুকুন" : "লগিন";
+  $("aSub").textContent = registering ? "শুরুতে আপনার প্রোফাইল তৈরি করুন" : "ওয়েলকাম ব্যাক, " + (acct.name || "") + "! লগিন করুন";
+  $("aPick").hidden = !registering;
+  $("aNameBox").hidden = !registering;
+  $("aReset").hidden = registering;
+  $("aPass").autocomplete = registering ? "new-password" : "current-password";
+  if (!registering) $("aMail").value = acct.email;
+
+  /* ট্যাপ করলে সরাসরি গ্যালারি/ফাইল পিকার খোলে */
+  $("aPickWrap").onclick = () => $("aFile").click();
+  $("aPickWrap").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("aFile").click(); } };
+
+  $("aFile").onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try { photo = await window.DR_toAvatar(f); setAv(photo); err(""); } catch (x) { err("ছবিটি পড়া যায়নি, অন্য ছবি দিন"); }
+  };
+  $("aEye").onclick = () => { const p = $("aPass"); p.type = p.type === "password" ? "text" : "password"; };
+
+  let busy = false;
+  async function submit() {
+    if (busy) return;
+    const mail = $("aMail").value.trim().toLowerCase(), pw = $("aPass").value;
+    if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(mail)) return err("সঠিক জিমেইল দিন (যেমন name@gmail.com)");
+    if (pw.length < 6) return err("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন");
+    busy = true; $("aGo").disabled = true; err("");
+    try {
+      if (registering) {
+        const name = $("aName").value.trim().slice(0, 20);
+        if (name.length < 2) { err("আপনার নাম লিখুন (কমপক্ষে ২ অক্ষর)"); return; }
+        if (!photo) { err("প্রোফাইল ছবি যোগ করুন"); return; }
+        const salt = Array.from(crypto.getRandomValues ? crypto.getRandomValues(new Uint8Array(8)) : Array.from({length: 8}, () => Math.floor(Math.random() * 256))).map(x => x.toString(16).padStart(2, "0")).join("");
+        const hash = await hashPw(pw, salt);
+        set("dr_acct", JSON.stringify({email: mail, salt, hash, name, photo}));
+        set("dr_name", name); set("dr_photo", photo);
+      } else {
+        if (mail !== acct.email) { err("এই জিমেইল দিয়ে কোনো অ্যাকাউন্ট নেই"); return; }
+        if (await hashPw(pw, acct.salt) !== acct.hash) { err("পাসওয়ার্ড ভুল হয়েছে"); return; }
+        set("dr_name", acct.name); set("dr_photo", acct.photo || "");
+      }
+      set("dr_session", "1");
+      location.reload();
+    } catch (x) { err("কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন"); }
+    finally { busy = false; $("aGo").disabled = false; }
+  }
+  $("aGo").onclick = submit;
+  ["aMail", "aPass", "aName"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") submit(); }));
+
+  /* ভুলে গেলে রিসেট: এই ফোনের সব ডেটা মুছে নতুন অ্যাকাউন্ট */
+  let armed = false;
+  $("aReset").onclick = () => {
+    if (!armed) { armed = true; $("aReset").textContent = "⚠️ সব ডেটা (কয়েন, কেনা অ্যাপ) মুছে যাবে — নিশ্চিত হলে আবার চাপুন"; return; }
+    try { Object.keys(localStorage).filter(k => k.startsWith("dr_")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
+  };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = a => a[rnd(a.length)];
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const jget = (k, d) => { try { const a = JSON.parse(store.get(k, null)); return a == null ? d : a; } catch (e) { return d; } };
+  const jset = (k, v) => store.set(k, JSON.stringify(v));
+
+  let diamonds = +store.get("dr_diamonds", 0) || 0;
+  let coins = +store.get("dr_coins", 0) || 0;
+  let shownD = 0, shownC = 0;
+  let spinIdx = 0, scratchReward = null, appleReward = null, appleDone = false;
+  let current = "home";
+
+  const WHEEL = [{d:1,n:5},{d:0,n:20},{d:1,n:2},{d:0,n:50},{d:1,n:10},{d:0,n:10},{d:1,n:1},{d:0,n:100}];
+  const icon = r => r.d ? "💎" : "🪙";
+  const label = r => icon(r) + " +" + r.n;
+  const randomReward = () => rnd(2) ? {d:1, n:pick([1,2,3,5,10])} : {d:0, n:pick([10,20,30,50,100])};
+
+  function award(r) {
+    if (r.d) diamonds = Math.max(0, diamonds + r.n); else coins = Math.max(0, coins + r.n);
+    store.set("dr_diamonds", diamonds);
+    store.set("dr_coins", coins);
+  }
+  function spend(d, c) {
+    if (diamonds < d || coins < c) return false;
+    diamonds -= d; coins -= c;
+    store.set("dr_diamonds", diamonds);
+    store.set("dr_coins", coins);
+    return true;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.hidden = true, 2400);
+  }
+
+  function dialog(title, msg, buttons) {
+    const veil = document.createElement("div");
+    veil.className = "veil";
+    veil.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h2></h2><p></p><div class="row"></div></div>';
+    veil.querySelector("h2").textContent = title;
+    veil.querySelector("p").textContent = msg;
+    const row = veil.querySelector(".row");
+    buttons.forEach(b => {
+      const el = document.createElement("button");
+      el.textContent = b.text;
+      if (b.main) el.className = "main";
+      el.onclick = () => { veil.remove(); if (b.fn) b.fn(); };
+      row.appendChild(el);
+    });
+    document.body.appendChild(veil);
+    (row.querySelector(".main") || row.lastChild).focus();
+    return veil;
+  }
+
+  const PANELS = ["home","spin","scratchP","appleP","store","cart","wallet","deposit","board","notif","redeem","refer","appreq","subs","dev"];
+  function showPanel(id) {
+    PANELS.forEach(p => $(p).hidden = p !== id);
+    current = id;
+    closeDrawer(); window.scrollTo(0, 0);
+    document.querySelectorAll("#bnav button").forEach(b => b.classList.toggle("on", b.dataset.p === id));
+  }
+
+  function animateCount(el, ic, from, to) {
+    if (from === to) { el.textContent = ic + " " + to; return; }
+    const t0 = performance.now();
+    (function step(t) {
+      const k = Math.max(0, Math.min(1, (t - t0) / 700));
+      el.textContent = ic + " " + Math.round(from + (to - from) * k);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function updateBalance(animate) {
+    if (animate) {
+      animateCount($("tvDiamonds"), "💎", shownD, diamonds);
+      animateCount($("tvCoins"), "🪙", shownC, coins);
+    } else {
+      $("tvDiamonds").textContent = "💎 " + diamonds;
+      $("tvCoins").textContent = "🪙 " + coins;
+    }
+    $("wD").textContent = "💎 " + diamonds;
+    $("wC").textContent = "🪙 " + coins;
+    shownD = diamonds; shownC = coins;
+    schedSync();
+  }
+  function showResult(r) {
+    if (r) dialog("You won!", label(r), [{text:"Awesome", main:true}]);
+  }
+
+  /* Placeholder 5-second "video". Replace with a real rewarded-ad SDK. */
+  /* Adsterra Banner 300x250 এর key এখানে বসান (ফাঁকা থাকলে আগের ৫ সেকেন্ডের ডেমো দেখাবে) */
+  const ADSTERRA_KEY = "";
+  const AD_SECONDS = ADSTERRA_KEY ? 10 : 5;
+  function showTimerAd(onComplete, onSkip) {
+    const veil = document.createElement("div");
+    veil.className = "veil";
+    veil.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h2>Sponsored video</h2>' +
+      '<p>Reward in <b id="adLeft">' + AD_SECONDS + '</b>s…</p><div class="meter"><i id="adBar"></i></div>' +
+      '<div class="row"><button id="adClose">Close</button></div></div>';
+    document.body.appendChild(veil);
+    if (/^[a-f0-9]{32}$/i.test(ADSTERRA_KEY)) {
+      veil.querySelector(".dlg").style.maxWidth = "360px";
+      veil.querySelector("h2").textContent = "বিজ্ঞাপন";
+      const f = document.createElement("iframe");
+      f.width = 300; f.height = 250; f.title = "ad";
+      f.style.cssText = "display:block;margin:0 auto 14px;border:0;border-radius:12px;background:#fff;max-width:100%";
+      f.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+      f.srcdoc = '<!DOCTYPE html><html><body style="margin:0"><script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":250,"width":300,"params":{}};<\/script><script src="https://www.highperformanceformat.com/' + ADSTERRA_KEY + '/invoke.js"><\/script></body></html>';
+      veil.querySelector(".meter").before(f);
+    }
+    const bar = veil.querySelector("#adBar"), left = veil.querySelector("#adLeft");
+    const t0 = performance.now();
+    let done = false;
+    const timer = setInterval(() => {
+      const el = (performance.now() - t0) / 1000;
+      bar.style.width = Math.min(100, el / AD_SECONDS * 100) + "%";
+      left.textContent = Math.max(0, Math.ceil(AD_SECONDS - el));
+      if (el >= AD_SECONDS) { done = true; finish(); }
+    }, 100);
+    function finish() {
+      clearInterval(timer); veil.remove();
+      done ? onComplete() : onSkip();
+    }
+    veil.querySelector("#adClose").onclick = finish;
+  }
+
+  /* ===== AdMob Rewarded Video (APK / Capacitor) =====
+     APK-তে AdMob ভিডিও চলবে। ব্রাউজারে বা AdMob না থাকলে আগের টাইমার অ্যাড চলবে। */
+  const ADMOB_REAL_ID = "ca-app-pub-9154574697025441/5768643366";
+  const ADMOB_TEST_ID = "ca-app-pub-3940256099942544/5224354917"; /* Google-এর টেস্ট আইডি */
+  const ADMOB_TESTING = false; /* ⚠️ Play Store-এ দেওয়ার আগে false করুন */
+  let admobReady = false;
+  let admobPlugin = null;
+  function getAdMob() {
+    try {
+      const C = window.Capacitor;
+      if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; /* ব্রাউজারে null */
+      if (!admobPlugin) admobPlugin = (C.Plugins && C.Plugins.AdMob) || C.registerPlugin("AdMob");
+      return admobPlugin;
+    } catch (e) { return null; }
+  }
+  async function admobInit(AdMob) {
+    if (admobReady) return;
+    await AdMob.initialize({ initializeForTesting: ADMOB_TESTING });
+    admobReady = true;
+  }
+  async function showRewardedAd(onComplete, onSkip) {
+    const AdMob = getAdMob();
+    if (!AdMob) return showTimerAd(onComplete, onSkip);
+    let earned = false, finished = false, handles = [];
+    const end = () => {
+      if (finished) return; finished = true;
+      handles.forEach(h => { try { h.remove(); } catch (e) {} });
+      earned ? onComplete() : onSkip();
+    };
+    try {
+      await admobInit(AdMob);
+      handles.push(await AdMob.addListener("onRewardedVideoAdReward", () => { earned = true; }));
+      handles.push(await AdMob.addListener("onRewardedVideoAdDismissed", () => setTimeout(end, 300)));
+      handles.push(await AdMob.addListener("onRewardedVideoAdFailedToShow", () => { finished = true; handles.forEach(h => { try { h.remove(); } catch (e) {} }); toast("Ad failed. Try again."); onSkip(); }));
+      await AdMob.prepareRewardVideoAd({ adId: ADMOB_TESTING ? ADMOB_TEST_ID : ADMOB_REAL_ID, isTesting: ADMOB_TESTING });
+      const r = await AdMob.showRewardVideoAd();
+      if (r && (r.amount !== undefined || r.type !== undefined)) earned = true;
+      setTimeout(end, 1500);
+    } catch (e) {
+      if (finished) return; finished = true;
+      handles.forEach(h => { try { h.remove(); } catch (x) {} });
+      /* অ্যাড লোড না হলে ইউজার যাতে আটকে না যায়: টাইমার অ্যাড */
+      showTimerAd(onComplete, onSkip);
+    }
+  }
+
+  function askAndShowAd(title, onEarned, afterEarned) {
+    dialog(title, "Watch a short video to continue. Your reward is given after the full video is watched.", [
+      {text:"Cancel"},
+      {text:"Watch video", main:true, fn: () => showRewardedAd(
+        () => { onEarned(); afterEarned(); },
+        () => toast("Watch the full video to earn rewards.")
+      )}
+    ]);
+  }
+
+  /* Spin wheel */
+  const wheel = $("wheel");
+  const WCOLORS = ["#7C3AED","#0891B2","#DB2777","#D97706","#2563EB","#16A34A","#C026D3","#DC2626"];
+  function drawWheel() {
+    const size = wheel.clientWidth, dpr = window.devicePixelRatio || 1;
+    wheel.width = wheel.height = size * dpr;
+    const c = wheel.getContext("2d");
+    c.scale(dpr, dpr);
+    const pad = 5, cx = size / 2, R = size / 2 - pad, sw = Math.PI * 2 / WHEEL.length;
+    WHEEL.forEach((r, i) => {
+      const a0 = -Math.PI / 2 + i * sw;
+      c.beginPath(); c.moveTo(cx, cx); c.arc(cx, cx, R, a0, a0 + sw); c.closePath();
+      c.fillStyle = WCOLORS[i % WCOLORS.length]; c.fill();
+      c.save(); c.translate(cx, cx); c.rotate(a0 + sw / 2);
+      c.fillStyle = "#fff"; c.font = "bold 16px system-ui,sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(icon(r) + r.n, R * 0.62, 0);
+      c.restore();
+    });
+    c.beginPath(); c.arc(cx, cx, R, 0, Math.PI * 2);
+    c.lineWidth = pad; c.strokeStyle = "#E4E8F1"; c.stroke();
+    c.beginPath(); c.arc(cx, cx, R * 0.12, 0, Math.PI * 2); c.fillStyle = "#E4E8F1"; c.fill();
+  }
+  function animateWheel() {
+    const btn = $("btnSpin"); btn.disabled = true;
+    const target = 360 * 5 + (360 - (spinIdx + 0.5) * (360 / WHEEL.length));
+    wheel.style.transition = "none"; wheel.style.transform = "rotate(0deg)";
+    void wheel.offsetWidth;
+    wheel.style.transition = "transform 4s cubic-bezier(.1,.7,.15,1)";
+    wheel.style.transform = "rotate(" + target + "deg)";
+    let ended = false;
+    const end = () => {
+      if (ended) return; ended = true;
+      wheel.removeEventListener("transitionend", end);
+      clearTimeout(fallback);
+      updateBalance(true); btn.disabled = false; showResult(WHEEL[spinIdx]);
+    };
+    wheel.addEventListener("transitionend", end);
+    const fallback = setTimeout(end, 4300);
+  }
+  $("btnSpin").onclick = () => askAndShowAd("Spin the wheel",
+    () => { spinIdx = rnd(WHEEL.length); award(WHEEL[spinIdx]); },
+    animateWheel);
+
+  /* Scratch card */
+  const sc = $("scratch"), sx = sc.getContext("2d");
+  let sActive = false, sDone = false, drawing = false, last = null, sW = 0, sH = 0, sDpr = 1;
+  function drawOverlay() {
+    sDpr = window.devicePixelRatio || 1;
+    sW = sc.clientWidth; sH = sc.clientHeight;
+    sc.width = sW * sDpr; sc.height = sH * sDpr;
+    sx.setTransform(sDpr, 0, 0, sDpr, 0, 0);
+    sx.globalCompositeOperation = "source-over";
+    sx.fillStyle = "#AEB6CB";
+    sx.beginPath(); sx.roundRect(0, 0, sW, sH, 24); sx.fill();
+    sx.fillStyle = "#4B5073"; sx.font = "bold 18px system-ui,sans-serif";
+    sx.textAlign = "center"; sx.textBaseline = "middle";
+    sx.fillText(sActive ? "SCRATCH HERE" : "WATCH AD TO UNLOCK", sW / 2, sH / 2);
+  }
+  function scratchReset(activate) {
+    sc.style.transition = "none"; sc.style.opacity = 1;
+    sDone = false; sActive = activate; drawOverlay();
+  }
+  const pos = e => { const r = sc.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  sc.addEventListener("pointerdown", e => {
+    if (!sActive || sDone) return;
+    drawing = true; sc.setPointerCapture(e.pointerId); last = pos(e);
+  });
+  sc.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const p = pos(e);
+    sx.globalCompositeOperation = "destination-out";
+    sx.lineWidth = 28; sx.lineCap = sx.lineJoin = "round";
+    sx.beginPath(); sx.moveTo(last.x, last.y); sx.lineTo(p.x, p.y); sx.stroke();
+    last = p;
+  });
+  const up = () => { if (drawing) { drawing = false; checkReveal(); } };
+  sc.addEventListener("pointerup", up);
+  sc.addEventListener("pointercancel", up);
+  function checkReveal() {
+    const w = sc.width, h = sc.height, d = sx.getImageData(0, 0, w, h).data;
+    let total = 0, cleared = 0;
+    for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) {
+      total++; if (d[(y * w + x) * 4 + 3] < 40) cleared++;
+    }
+    if (cleared / total > 0.45) {
+      sDone = true;
+      sc.style.transition = "opacity .4s"; sc.style.opacity = 0;
+      setTimeout(() => { updateBalance(true); $("btnScratch").disabled = false; showResult(scratchReward); }, 420);
+    }
+  }
+  $("btnScratch").onclick = () => askAndShowAd("Get a scratch card",
+    () => { scratchReward = randomReward(); award(scratchReward); },
+    () => {
+      $("scratchReward").textContent = label(scratchReward);
+      scratchReset(true); $("btnScratch").disabled = true;
+    });
+
+  /* Pick apple */
+  const apples = [];
+  for (let i = 0; i < 6; i++) {
+    const b = document.createElement("button");
+    b.className = "apple"; b.textContent = "🍏"; b.setAttribute("aria-label", "Apple " + (i + 1));
+    b.onclick = () => {
+      if (appleDone) return;
+      askAndShowAd("Pick this apple",
+        () => { appleReward = randomReward(); award(appleReward); },
+        () => revealApple(i));
+    };
+    $("grid").appendChild(b); apples.push(b);
+  }
+  function revealApple(idx) {
+    appleDone = true;
+    apples.forEach((a, i) => { if (i !== idx) a.classList.add("dim"); });
+    const a = apples[idx];
+    a.innerHTML = icon(appleReward) + "<br>+" + appleReward.n;
+    a.classList.add("pop");
+    $("appleInfo").textContent = "You found " + label(appleReward) + "!";
+    $("btnAgain").hidden = false;
+    updateBalance(true);
+  }
+  function resetApples() {
+    appleDone = false;
+    apples.forEach(a => { a.textContent = "🍏"; a.className = "apple"; });
+    $("appleInfo").textContent = "Pick an apple (watch a short ad)";
+    $("btnAgain").hidden = true;
+  }
+  $("btnAgain").onclick = resetApples;
+
+  /* Daily bonus */
+  function onDaily() {
+    const d = new Date(), pad = n => String(n).padStart(2, "0");
+    const today = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    if (store.get("dr_daily", "") === today) { toast("Already claimed today. Come back tomorrow!"); return; }
+    let bonus;
+    askAndShowAd("Claim daily bonus",
+      () => {
+        bonus = rnd(2) ? {d:1, n:5 + rnd(6)} : {d:0, n:50 + rnd(51)};
+        award(bonus); store.set("dr_daily", today);
+      },
+      () => { updateBalance(true); showResult(bonus); });
+  }
+
+  /* ওয়ালেট + স্টোর + কার্ট */
+  /* ফাইলের সাইজ (MB হিসেবে): 1024 = 1GB, 2048 = 2GB। config/অ্যাডমিনে সাইজ না থাকলে এই ডিফল্ট দেখাবে */
+  const DEFAULT_MB = {rec:2048, vedit:2048, pedit:1024, vpn:1024, file:1024, music:1024, qr:1024, clean:1024};
+  const DEFAULT_APPS = [
+    {id:"rec",   ic:"🎥", name:"স্ক্রিন রেকর্ডার", desc:"হাই কোয়ালিটি স্কিন ভিডিও রেকর্ড করুন", d:2,  c:50, mb:2048},
+    {id:"vedit", ic:"🎬", name:"ভিডিও এডিটর",     desc:"ভিডিও কাটা-জোড়া, ফিল্টার ও মিউজিক",   d:5,  c:0,  mb:2048},
+    {id:"pedit", ic:"🖼️", name:"ফটো এডিটর",      desc:"প্রিমিয়াম ফিল্টার ও স্টিকার সমৃদ্ধ",    d:0,  c:30, mb:1024},
+    {id:"vpn",   ic:"🛡️", name:"VPN প্রো",         desc:"ফাস্ট ও সেইফ প্রাইভেট ব্রাউজিং",        d:8,  c:0,  mb:1024},
+    {id:"file",  ic:"📁", name:"ফাইল ম্যানেজার",   desc:"সব ফাইল এক জায়গায়, জিপ সাপোর্ট",     d:0,  c:20, mb:1024},
+    {id:"music", ic:"🎵", name:"মিউজিক প্লেয়ার",  desc:"ব্যাকগ্রাউন্ড প্লে ও ইকুয়ালাইজার",     d:0,  c:15, mb:1024},
+    {id:"qr",    ic:"🔳", name:"QR স্ক্যানার",    desc:"দ্রুত স্ক্যান ও QR তৈরি করুন",         d:0,  c:10, mb:1024},
+    {id:"clean", ic:"🧹", name:"ক্লিনার বুস্টার",   desc:"ফোন পরিষ্কার ও গেম বুস্টার",            d:1,  c:40, mb:1024}
+  ];
+  const LOCKED = document.documentElement.classList.contains("locked");
+  const CONF = window.DR_CONFIG || {};
+  let APPS = jget("dr_apps", null);
+  if (!Array.isArray(APPS)) APPS = Array.isArray(CONF.apps) ? CONF.apps : DEFAULT_APPS;
+  APPS = APPS.map(cleanItem).filter(Boolean);
+  const appById = id => APPS.find(a => a.id === id);
+  const priceText = a => (!a.d && !a.c) ? "ফ্রি" : (a.d ? "💎" + a.d : "") + (a.d && a.c ? " + " : "") + (a.c ? "🪙" + a.c : "");
+  let cart = jget("dr_cart", []).filter(id => appById(id));
+  let owned = jget("dr_owned", []);
+  let payments = jget("dr_pay", []);
+
+  function cartTotal() {
+    let d = 0, c = 0;
+    cart.forEach(id => { const a = appById(id); if (a) { d += a.d; c += a.c; } });
+    return {d, c};
+  }
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function videoBox(url) {
+    const box = el("div", "vid");
+    const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/);
+    if (m) {
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + m[1];
+      f.loading = "lazy"; f.allowFullscreen = true; f.title = "video";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      box.appendChild(f);
+    } else {
+      const v = document.createElement("video");
+      v.controls = true; v.preload = "none"; v.playsInline = true; v.src = url;
+      box.appendChild(v);
+    }
+    return box;
+  }
+  /* সাইজ দেখানো: 1024 MB বা তার বেশি হলে GB, নইলে MB */
+  const sizeText = mb => mb >= 1024 ? (Math.round(mb / 1024 * 100) / 100) + "GB" : mb + "MB";
+  const ftype = a => {
+    const m = (a.url || "").match(/\.([a-z0-9]+)(?:[?#]|$)/i);
+    return (m ? m[1].toUpperCase() : "ফাইল") + (a.mb > 0 ? " · " + sizeText(a.mb) : "");
+  };
+  const buyText = a => {
+    if (!a.d && !a.c) return "ফ্রি নিন";
+    if (a.d && a.c) return "💎" + a.d + " + 🪙" + a.c + " কয়েনে নিন";
+    if (a.d) return "💎 " + a.d + " ডায়মন্ডে নিন";
+    return "🪙 " + a.c + " কয়েনে নিন";
+  };
+  function renderStore() {
+    const list = $("appList");
+    list.innerHTML = "";
+    if (!APPS.length) { list.appendChild(el("div", "empty", "স্টোরে এখনো কোনো ফাইল নেই।")); return; }
+    APPS.forEach(a => {
+      const isOwned = owned.includes(a.id), inCart = cart.includes(a.id);
+      const card = el("div", "appcard");
+      const aic = el("div", "aic");
+      const ico = el("div", "aicon");
+      if (a.logo) { const im = document.createElement("img"); im.src = a.logo; im.alt = ""; im.loading = "lazy"; ico.appendChild(im); } else ico.textContent = a.ic;
+      aic.appendChild(ico);
+      const info = el("div", "ainfo");
+      info.appendChild(el("b", "", a.name));
+      info.appendChild(el("p", "", a.desc));
+      aic.appendChild(info);
+      card.appendChild(aic);
+      const arow = el("div", "arow");
+      arow.appendChild(el("span", "ftype", ftype(a)));
+      const b = el("button", "buy");
+      if (isOwned) {
+        b.classList.add("green"); b.textContent = "✓ ডাউনলোড";
+        b.onclick = () => {
+          if (a.url) window.open(a.url, "_blank", "noopener");
+          else toast("এই ফাইলের ডাউনলোড লিংক এখনো যোগ করা হয়নি");
+        };
+      } else if (inCart) {
+        b.classList.add("grey"); b.textContent = "✅ কার্টে আছে";
+        b.onclick = () => { cart = cart.filter(x => x !== a.id); saveCart(); toast(a.name + " কার্ট থেকে সরানো হলো"); };
+      } else {
+        b.textContent = buyText(a);
+        b.onclick = () => { cart.push(a.id); saveCart(); toast(a.name + " কার্টে যোগ হয়েছে 🛒"); };
+      }
+      arow.appendChild(b);
+      card.appendChild(arow);
+      if (a.vid) card.appendChild(videoBox(a.vid));
+      list.appendChild(card);
+    });
+  }
+
+  function renderCart() {
+    const list = $("cartList");
+    list.innerHTML = "";
+    if (!cart.length) {
+      list.innerHTML = '<div class="empty">🛒 কার্ট খালি!<br>স্টোর থেকে অ্যাপ যোগ করুন।</div>';
+      $("cartTotal").hidden = true; $("btnBuy").hidden = true;
+    } else {
+      cart.forEach(id => {
+        const a = appById(id);
+        const row = document.createElement("div");
+        row.className = "cartrow";
+        row.innerHTML = "<span>" + a.ic + " " + a.name + ' <b style="color:var(--gold)">' + priceText(a) + "</b></span>";
+        const rm = document.createElement("button");
+        rm.textContent = "✕"; rm.setAttribute("aria-label", "remove");
+        rm.onclick = () => { cart = cart.filter(x => x !== id); saveCart(); };
+        row.appendChild(rm);
+        list.appendChild(row);
+      });
+      const t = cartTotal();
+      $("cartTotal").hidden = false; $("btnBuy").hidden = false;
+      $("cartTotal").textContent = "মোট: " + (t.d ? "💎" + t.d : "") + (t.d && t.c ? " + " : "") + (t.c ? "🪙" + t.c : "");
+    }
+    const badge = $("cartBadge");
+    badge.hidden = !cart.length;
+    badge.textContent = cart.length;
+  }
+
+  function renderWallet() {
+    const mine = owned.filter(id => appById(id));
+    $("ownedList").innerHTML = mine.length
+      ? mine.map(id => { const a = appById(id); return "<li>" + a.ic + " " + a.name + "</li>"; }).join("")
+      : "<li>এখনো কিছু কেনা হয়নি।</li>";
+    $("payList").innerHTML = payments.length ? payments.join("") : "<li>কোনো কেনাকাটা নেই।</li>";
+  }
+
+  function saveCart() { jset("dr_cart", cart); renderCart(); renderStore(); }
+
+  function buy() {
+    if (!cart.length) return;
+    const t = cartTotal();
+    const items = cart.map(id => appById(id).name).join(", ");
+    dialog("কেনাকাটা নিশ্চিত করুন", items + " কিনতে চান?\nমোট: " + (t.d ? "💎" + t.d : "") + (t.d && t.c ? " + " : "") + (t.c ? "🪙" + t.c : ""), [
+      {text:"বাতিল"},
+      {text:"কিনুন", main:true, fn: () => {
+        if (!spend(t.d, t.c)) {
+          dialog("ব্যালেন্স কম!", "গেম খেলে আরো 💎 ও 🪙 জমান, তারপর কিনুন।", [{text:"ঠিক আছে", main:true}]);
+          return;
+        }
+        const names = cart.map(id => { const a = appById(id); owned.push(id); return a.ic + " " + a.name; });
+        payments = [names.join(", ") + "  •  " + new Date().toLocaleString(), ...payments].slice(0, 10);
+        jset("dr_owned", owned); jset("dr_pay", payments);
+        cart = []; saveCart(); renderWallet(); updateBalance(true);
+        dialog("ক্রয় সফল! 🎉", names.join(", ") + " আপনার ওয়ালেটে যোগ হয়েছে।", [{text:"ওয়ালেট দেখুন", main:true, fn: () => showPanel("wallet")}]);
+      }}
+    ]);
+  }
+  $("btnBuy").onclick = buy;
+
+  /* ডিপোজিট (নগদ): অনুরোধ শুধু ফোনে সেভ হয়, কয়েন নিজে থেকে যোগ হয় না */
+  let deposits = jget("dr_dep", []);
+  function paintDeposit() {
+    const ul = $("depList");
+    ul.innerHTML = "";
+    if (!deposits.length) { const li = document.createElement("li"); li.textContent = "কোনো অনুরোধ নেই।"; ul.appendChild(li); return; }
+    deposits.forEach(d => {
+      const li = document.createElement("li");
+      const st = d.s === "a" ? "✅ কয়েন যোগ হয়েছে" : d.s === "r" ? "❌ বাতিল হয়েছে" : "⏳ যাচাই বাকি";
+      li.textContent = "৳" + d.amt + (d.coins ? " → 🪙" + d.coins : "") + " • TrxID " + d.trx + " • " + st + " • " + d.at;
+      ul.appendChild(li);
+    });
+  }
+  function renderDeposit() {
+    paintDeposit();
+    if (!cfg.dbUrl || LOCKED || !deposits.length) return;
+    dbReq("GET", "deposits/" + uid).then(m => {
+      if (!m) return;
+      let ch = false;
+      deposits.forEach(d => { const r = m[d.trx]; if (r && r.s && r.s !== d.s) { d.s = r.s; ch = true; } });
+      if (ch) { jset("dr_dep", deposits); paintDeposit(); }
+    }).catch(() => {});
+  }
+  /* ডিপোজিট প্যাকেজ: টাকা → কয়েন */
+  /* এখানে আপনার Firebase Database URL বসান, যেমন "https://xxxx-default-rtdb.firebaseio.com" */
+  const FIREBASE_URL = "https://mmstor7-default-rtdb.firebaseio.com";
+  let PACKS = {};
+  const DEF_CFG = {title:"DIAMOND REWARDS PRO", nagad:"01778756625", amts:[50,100,200,500], dbUrl:"", packs:[{t:10,c:20},{t:20,c:40},{t:50,c:100},{t:100,c:1000}]};
+  function validDb(u) {
+    u = clip(u, 200).replace(/\/+$/, "");
+    return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) ? u : "";
+  }
+  function clip(v, n) { return String(v == null ? "" : v).trim().slice(0, n); }
+  function cleanCfg(o) {
+    o = o || {};
+    const n = clip(o.nagad, 11);
+    const amts = (Array.isArray(o.amts) ? o.amts : []).map(x => Math.floor(Number(x))).filter(x => x >= 10 && x <= 50000).slice(0, 6);
+    const rawPacks = Array.isArray(o.packs) ? o.packs : (o.packs && typeof o.packs === "object" ? Object.values(o.packs) : DEF_CFG.packs);
+    const packs = rawPacks.map(p => ({t: Math.floor(Number(p && p.t)), c: Math.floor(Number(p && p.c))})).filter(p => p.t >= 10 && p.t <= 50000 && p.c > 0 && p.c <= 1e7).slice(0, 8);
+    return {title: clip(o.title, 40) || DEF_CFG.title, nagad: /^01\d{9}$/.test(n) ? n : DEF_CFG.nagad, amts: amts.length ? amts : DEF_CFG.amts, dbUrl: validDb(o.dbUrl) || validDb(FIREBASE_URL), packs};
+  }
+  let cfg = cleanCfg(jget("dr_cfg", CONF.cfg || DEF_CFG));
+  function applyCfg() {
+    document.querySelector("h1").textContent = cfg.title;
+    document.title = cfg.title;
+    $("depNum").textContent = cfg.nagad;
+    $("depChips").innerHTML = "";
+    PACKS = {}; cfg.packs.forEach(p => PACKS[p.t] = p.c);
+    Object.keys(PACKS).forEach(v => {
+      const b = el("button", "mini", "৳" + v + " → 🪙" + PACKS[v]);
+      b.onclick = () => { $("depAmt").value = v; showGet(); };
+      $("depChips").appendChild(b);
+    });
+  }
+  function showGet() {
+    const amt = Math.floor(+$("depAmt").value);
+    $("depGet").textContent = PACKS[amt]
+      ? "৳" + amt + " দিলে পাবেন 🪙" + PACKS[amt] + " কয়েন (যাচাইয়ের পর যোগ হবে)"
+      : (amt > 0 ? "এই পরিমাণের কয়েন অ্যাডমিন যাচাইয়ের সময় ঠিক করবে।" : "প্যাকেজ বেছে নিন বা টাকার পরিমাণ লিখুন।");
+  }
+  $("depAmt").addEventListener("input", showGet);
+  applyCfg();
+
+  /* ===== প্লেয়ার ID, লিডারবোর্ড ও অ্যাডমিনের উপহার (Firebase Realtime Database) ===== */
+  let uid = store.get("dr_uid", "");
+  if (!/^u[a-z0-9]{8}$/.test(uid)) {
+    uid = "u" + Array.from({length: 8}, () => "abcdefghijklmnopqrstuvwxyz0123456789"[rnd(36)]).join("");
+    store.set("dr_uid", uid);
+  }
+  let pname = clip(store.get("dr_name", ""), 20) || "Player" + uid.slice(-4);
+  const okPhoto = p => typeof p === "string" && p.length < 12000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+  let pphoto = okPhoto(store.get("dr_photo", "")) ? store.get("dr_photo", "") : "";
+  const acctGet = () => { try { return JSON.parse(store.get("dr_acct", "null")) || {}; } catch (e) { return {}; } };
+  function avatar(photo, name, cls) {
+    const a = el("div", "av" + (cls ? " " + cls : ""));
+    if (okPhoto(photo)) { const im = document.createElement("img"); im.src = photo; im.alt = ""; a.appendChild(im); }
+    else a.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
+    return a;
+  }
+  function paintMyAv() {
+    const b = $("myAv"); b.innerHTML = "";
+    if (pphoto) { const im = document.createElement("img"); im.src = pphoto; im.alt = ""; b.appendChild(im); } else b.textContent = pname.charAt(0).toUpperCase();
+  }
+  async function dbReq(method, path, body) {
+    if (!cfg.dbUrl) throw new Error("no db");
+    const r = await fetch(cfg.dbUrl + "/" + path + ".json" + (method === "GET" ? "?_=" + Date.now() : ""), {method, body: body === undefined ? undefined : JSON.stringify(body)});
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }
+  let syncTimer;
+  function syncPlayer() {
+    if (LOCKED) return;
+    dbReq("PUT", "players/" + uid, {n: pname, d: diamonds, c: coins, p: pphoto, v: subActive() ? 1 : 0, t: Date.now()}).catch(() => {});
+  }
+  function schedSync() {
+    if (!cfg.dbUrl || LOCKED) return;
+    clearTimeout(syncTimer); syncTimer = setTimeout(syncPlayer, 2500);
+  }
+  async function renderBoard() {
+    $("myId").textContent = uid; $("myName").value = pname; $("myMail").textContent = "📧 " + (acctGet().email || ""); paintMyAv();
+    const box = $("lbList");
+    box.innerHTML = "";
+    if (!cfg.dbUrl) { box.appendChild(el("div", "empty", "লিডারবোর্ড এখনো চালু হয়নি।")); return; }
+    box.appendChild(el("div", "empty", "লোড হচ্ছে…"));
+    try {
+      const data = (await dbReq("GET", "players")) || {};
+      const all = Object.entries(data).map(([id, p]) => ({id, n: clip(p && p.n, 20) || "Player", d: Math.max(0, Math.floor(Number(p && p.d) || 0)), c: Math.max(0, Math.floor(Number(p && p.c) || 0)), p: okPhoto(p && p.p) ? p.p : "", v: p && p.v ? 1 : 0}))
+        .sort((a, b) => b.c - a.c || b.d - a.d);
+      lbAll = all;
+      box.innerHTML = "";
+      if (!all.length) { box.appendChild(el("div", "empty", "এখনো কেউ নেই।")); return; }
+      const mine = all.findIndex(r => r.id === uid);
+      if (mine >= 0) {
+        box.appendChild(el("p", "note", "আপনার অবস্থান: #" + (mine + 1) + " / " + all.length));
+        if (mine > 0) {
+          const up = all[mine - 1], diff = up.c - all[mine].c;
+          box.appendChild(el("div", "gap", diff > 0 ? "⬆️ " + up.n + " এর চেয়ে আপনার আরও 🪙" + diff + " কম আছে" : "⬆️ " + up.n + " এর সমান কয়েন আছে — ডায়মন্ডে এগিয়ে যান!"));
+        } else box.appendChild(el("div", "gap", "👑 আপনি এখন এক নম্বরে! সবার চেয়ে বেশি কয়েন আপনার।"));
+      }
+      all.slice(0, 20).forEach((r, i) => {
+        const row = el("div", "lbrow" + (r.id === uid ? " me" : ""));
+        const em = el("em", "", "🪙 " + r.c); em.appendChild(el("small", "", "💎 " + r.d));
+        row.append(el("b", "", ["🥇", "🥈", "🥉"][i] || (i + 1) + "."), avatar(r.p, r.n), el("span", "", (r.v ? "⭐ " : "") + r.n), em);
+        box.appendChild(row);
+      });
+    } catch (e) { box.innerHTML = ""; box.appendChild(el("div", "empty", "লিডারবোর্ড লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।")); }
+  }
+  $("mySave").onclick = () => {
+    pname = clip($("myName").value, 20) || "Player" + uid.slice(-4);
+    store.set("dr_name", pname);
+    const ac = acctGet(); if (ac.email) { ac.name = pname; store.set("dr_acct", JSON.stringify(ac)); }
+    paintMyAv(); syncPlayer(); toast("নাম সেভ হয়েছে ✅");
+    setTimeout(renderBoard, 1200);
+  };
+  $("myFile").onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      pphoto = await window.DR_toAvatar(f);
+      store.set("dr_photo", pphoto);
+      const ac = acctGet(); if (ac.email) { ac.photo = pphoto; store.set("dr_acct", JSON.stringify(ac)); }
+      paintMyAv(); syncPlayer(); toast("ছবি বদলানো হয়েছে ✅");
+      setTimeout(renderBoard, 1200);
+    } catch (x) { toast("ছবিটি পড়া যায়নি, অন্য ছবি দিন"); }
+  };
+  $("myOut").onclick = () => dialog("লগআউট করবেন?", "আবার ঢুকতে জিমেইল ও পাসওয়ার্ড লাগবে। আপনার কয়েন ও ডায়মন্ড এই ফোনে সেভ থাকবে।", [
+    {text:"বাতিল"},
+    {text:"লগআউট", main:true, fn: () => { store.set("dr_session", "0"); location.reload(); }}
+  ]);
+  $("myCopy").onclick = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(uid).then(() => toast("ID কপি হয়েছে ✅"), () => toast("কপি হয়নি"));
+    else toast("কপি হয়নি, ID টি চেপে ধরে কপি করুন");
+  };
+
+  let claimed = jget("dr_claimed", []), gifting = false;
+  async function checkGifts() {
+    if (!cfg.dbUrl || gifting || LOCKED) return;
+    gifting = true;
+    try {
+      const g = (await dbReq("GET", "gifts/" + uid)) || {};
+      let d = 0, c = 0; const notes = [];
+      for (const [id, x] of Object.entries(g)) {
+        if (!x || claimed.includes(id)) continue;
+        const gd = Math.floor(Number(x.d) || 0), gc = Math.floor(Number(x.c) || 0);
+        if (Math.abs(gd) > 1e6 || Math.abs(gc) > 1e6) continue;
+        d += gd; c += gc; claimed.push(id);
+        if (x.note) notes.push(clip(x.note, 60));
+        dbReq("DELETE", "gifts/" + uid + "/" + encodeURIComponent(id)).catch(() => {});
+      }
+      if (d || c) {
+        claimed = claimed.slice(-100); jset("dr_claimed", claimed);
+        if (d) award({d: 1, n: d});
+        if (c) award({d: 0, n: c});
+        updateBalance(true);
+        const sg = n => (n > 0 ? "+" : "") + n;
+        dialog("🎁 অ্যাডমিনের বার্তা", (d ? "💎 " + sg(d) : "") + (d && c ? "   " : "") + (c ? "🪙 " + sg(c) : "") + (notes.length ? "\n" + notes.join(", ") : ""), [{text:"ঠিক আছে", main:true}]);
+      }
+    } catch (e) {}
+    gifting = false;
+  }
+
+  /* অ্যাডমিন প্যানেল থেকে প্রকাশ করা ফাইল ও সেটিংস (config.js আপলোড ছাড়াই) */
+  const toArr = x => Array.isArray(x) ? x : (x && typeof x === "object" ? Object.values(x) : []);
+  async function loadRemote() {
+    if (!cfg.dbUrl || LOCKED) return;
+    try {
+      const r = await dbReq("GET", "config");
+      if (!r) return;
+      if (r.apps || r.cfg) { APPS = toArr(r.apps).map(cleanItem).filter(Boolean); cart = cart.filter(id => appById(id)); }
+      if (r.cfg) { cfg = cleanCfg({...r.cfg, dbUrl: cfg.dbUrl}); applyCfg(); showGet(); }
+      renderStore(); renderCart();
+      if (!window.__v2ok) { window.__v2ok = 1; toast("স্টোর আপডেট হয়েছে ✅ (v2)"); }
+    } catch (e) { toast("লোড সমস্যা: " + (e && e.message ? e.message : e)); }
+  }
+  $("depCopy").onclick = () => {
+    const num = $("depNum").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(num).then(() => toast("নাম্বার কপি হয়েছে ✅"), () => toast("কপি হয়নি, নাম্বারটি চেপে ধরে কপি করুন"));
+    } else toast("কপি হয়নি, নাম্বারটি চেপে ধরে কপি করুন");
+  };
+  $("depSubmit").onclick = () => {
+    const amt = Math.floor(+$("depAmt").value);
+    const from = $("depFrom").value.trim();
+    const trx = $("depTrx").value.trim().toUpperCase();
+    if (!(amt >= 10 && amt <= 50000)) { toast("টাকার পরিমাণ ১০ থেকে ৫০,০০০ এর মধ্যে দিন"); return; }
+    if (!/^01\d{9}$/.test(from)) { toast("সঠিক ১১ ডিজিটের নগদ নাম্বার দিন"); return; }
+    if (!/^[A-Z0-9]{6,20}$/.test(trx)) { toast("সঠিক TrxID দিন (অক্ষর ও সংখ্যা)"); return; }
+    if (deposits.some(d => d.trx === trx)) { toast("এই TrxID আগেই জমা দেওয়া হয়েছে"); return; }
+    deposits = [{amt, coins: PACKS[amt] || 0, from, trx, s: "p", at: new Date().toLocaleString()}, ...deposits].slice(0, 20);
+    if (cfg.dbUrl) dbReq("PUT", "deposits/" + uid + "/" + trx, {a: amt, c: PACKS[amt] || 0, f: from, n: pname, s: "p", t: Date.now()}).catch(() => {});
+    jset("dr_dep", deposits);
+    $("depAmt").value = $("depFrom").value = $("depTrx").value = "";
+    showGet();
+    renderDeposit();
+    dialog("অনুরোধ জমা হয়েছে", "যাচাইয়ের পর ভার্চুয়াল কয়েন যোগ করা হবে। যাচাই না হওয়া পর্যন্ত ব্যালেন্স বদলাবে না।", [{text:"ঠিক আছে", main:true}]);
+  };
+
+  /* ===== config.js / admin.html থেকে আসা ডেটা যাচাই ===== */
+  function okUrl(u) { return !u || /^https?:\/\/\S+$/i.test(u); }
+  function cleanItem(o) {
+    o = o || {};
+    const name = clip(o.name, 60);
+    const mb = Number(o.mb) || DEFAULT_MB[o.id] || 0, d = Math.floor(Number(o.d) || 0), c = Math.floor(Number(o.c) || 0);
+    const url = clip(o.url, 500), vid = clip(o.vid, 500);
+    const logo = clip(o.logo, 60000);
+    if (logo && !/^(data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+|https?:\/\/\S+)$/i.test(logo)) return null;
+    if (!name || mb < 0 || mb > 100000 || d < 0 || d > 1e6 || c < 0 || c > 1e6 || !okUrl(url) || !okUrl(vid)) return null;
+    return {id: clip(o.id, 40) || "a" + Date.now().toString(36) + rnd(1e4), ic: clip(o.ic, 4) || "📁", name, desc: clip(o.desc, 120), mb: Math.round(mb * 100) / 100, d, c, url, vid, logo};
+  }
+  document.querySelectorAll("#bnav button").forEach(b => b.onclick = () => {
+    const p = b.dataset.p;
+    showPanel(p);
+    if (p === "store") { renderStore(); loadRemote(); }
+    if (p === "cart") renderCart();
+    if (p === "wallet") renderWallet();
+    if (p === "deposit") { renderDeposit(); loadRemote(); }
+    if (p === "board") { renderBoard(); checkGifts(); }
+  });
+
+
+  /* ===== থ্রি ডট সাইড মেনু ও নতুন পেজ ===== */
+  const REF_REWARD = 15;                       // একজন জয়েন করলে কয়েন
+  const DEFAULT_LINKS = [                      // ডেভেলপার পেজের লিংক — "u" এ আপনার লিংক বসান
+    {t: "টেলিগ্রাম চ্যানেল", u: ""},
+    {t: "অ্যাডমিন আইডি", u: ""},
+    {t: "ডায়মন্ড টপ আপ", u: ""},
+    {t: "টেলিগ্রাম গ্রুপ", u: ""}
+  ];
+  const SUB_PLANS = [                          // সাবস্ক্রিপশন প্ল্যান (কয়েন/ডায়মন্ড দিয়ে কেনা যায়)
+    {id: "w7",  name: "VIP · ৭ দিন",  days: 7,  d: 0, c: 100, desc: "⭐ লিডারবোর্ডে VIP ব্যাজ"},
+    {id: "m30", name: "VIP · ৩০ দিন", days: 30, d: 0, c: 300, desc: "⭐ লিডারবোর্ডে VIP ব্যাজ"}
+  ];
+  const cleanLinks = a => toArr(a).map(l => ({t: clip(l && l.t, 40), u: okUrl(clip(l && l.u, 500)) ? clip(l && l.u, 500) : ""})).filter(l => l.t);
+  let LINKS = cleanLinks(CONF.links).length ? cleanLinks(CONF.links) : DEFAULT_LINKS;
+  let lbAll = [];
+  let sub = jget("dr_sub", null);
+  const subActive = () => !!(sub && sub.until > Date.now());
+
+  const MENU = [
+    {k: "home",   ic: "🏠", t: "ড্যাশবোর্ড"},
+    {k: "notif",  ic: "🔔", t: "নোটিফিকেশন"},
+    {k: "redeem", ic: "🎁", t: "রিডিম কোড"},
+    {k: "refer",  ic: "👥", t: "রেফার"},
+    {k: "rank",   ic: "🏆", t: "র‍্যাঙ্ক"},
+    {k: "spin",   ic: "🎡", t: "স্পিন"},
+    {k: "appreq", ic: "💬", t: "আপনি কি অ্যাপ চান?"},
+    {k: "subs",   ic: "⭐", t: "সাবস্ক্রিপশন"},
+    {k: "dev",    ic: "👨‍💻", t: "ডেভেলপার"}
+  ];
+  const KEY_OF = {home: "home", notif: "notif", redeem: "redeem", refer: "refer", board: "rank", spin: "spin", appreq: "appreq", subs: "subs", dev: "dev"};
+  const drawer = $("drawer"), dveil = $("dveil"), dbtn = $("btnMenu"), menuBox = $("dMenu");
+  let dTimer;
+
+  MENU.forEach(m => {
+    const b = el("button", "mi"); b.type = "button"; b.dataset.k = m.k;
+    b.append(el("span", "mic", m.ic), el("span", "", m.t), el("i", "", "›"));
+    b.onclick = () => go(m.k);
+    menuBox.appendChild(b);
+  });
+
+  function paintDrawer() {
+    $("dTitle").textContent = cfg.title;
+    const box = $("dAvBox"); box.innerHTML = ""; box.appendChild(avatar(pphoto, pname));
+    $("dName").textContent = (subActive() ? "⭐ " : "") + pname;
+    $("dCoin").textContent = coins; $("dDia").textContent = diamonds;
+    const k = KEY_OF[current];
+    menuBox.querySelectorAll(".mi").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  }
+  function openDrawer() {
+    paintDrawer(); clearTimeout(dTimer);
+    dveil.hidden = false; void dveil.offsetWidth;
+    dveil.classList.add("on"); drawer.classList.add("open");
+    dbtn.setAttribute("aria-expanded", "true");
+    (menuBox.querySelector(".mi.on") || menuBox.firstChild).focus({preventScroll: true});
+  }
+  function closeDrawer() {
+    if (!drawer.classList.contains("open")) return;
+    if (drawer.contains(document.activeElement)) dbtn.focus({preventScroll: true});
+    drawer.classList.remove("open"); dveil.classList.remove("on");
+    dbtn.setAttribute("aria-expanded", "false");
+    dTimer = setTimeout(() => { dveil.hidden = true; }, 280);
+  }
+  dbtn.onclick = () => drawer.classList.contains("open") ? closeDrawer() : openDrawer();
+  dveil.onclick = closeDrawer;
+  $("dClose").onclick = closeDrawer;
+  $("dOut").onclick = () => { closeDrawer(); $("myOut").click(); };
+  addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+  let tx = null;
+  drawer.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive: true});
+  drawer.addEventListener("touchend", e => { if (tx !== null && e.changedTouches[0].clientX - tx > 70) closeDrawer(); tx = null; }, {passive: true});
+
+  function openBoard() { showPanel("board"); renderBoard(); checkGifts(); }
+  const ROUTES = {
+    home:   () => goHome(),
+    prof:   () => openBoard(),
+    rank:   () => { openBoard(); setTimeout(() => $("rankAnchor").scrollIntoView({behavior: "smooth", block: "start"}), 250); },
+    notif:  () => { showPanel("notif"); renderNotif(); },
+    redeem: () => { showPanel("redeem"); $("rdCode").value = ""; },
+    refer:  () => { showPanel("refer"); renderRefer(); },
+    spin:   () => { showPanel("spin"); drawWheel(); },
+    appreq: () => showPanel("appreq"),
+    subs:   () => { showPanel("subs"); renderSubs(); },
+    dev:    () => { showPanel("dev"); renderDev(); }
+  };
+  function go(k) { closeDrawer(); ROUTES[k](); }
+  $("dProf").onclick = () => go("prof");
+
+  /* নোটিফিকেশন: Firebase এর notices থেকে আসে */
+  async function renderNotif() {
+    const box = $("notifList"); box.innerHTML = "";
+    box.appendChild(el("div", "empty", "লোড হচ্ছে…"));
+    let list = [], failed = false;
+    try { if (cfg.dbUrl) list = toArr(await dbReq("GET", "notices")); } catch (e) { failed = true; }
+    list = list.map(n => ({t: clip(n && n.t, 80), m: clip(n && n.m, 400), at: Number(n && n.at) || 0})).filter(n => n.t || n.m).sort((a, b) => b.at - a.at).slice(0, 30);
+    box.innerHTML = "";
+    if (!list.length) { box.appendChild(el("div", "empty", failed ? "লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।" : "এখনো কোনো নোটিফিকেশন নেই।")); return; }
+    list.forEach(n => {
+      const c = el("div", "ncard");
+      if (n.t) c.appendChild(el("b", "", n.t));
+      if (n.m) c.appendChild(el("p", "", n.m));
+      if (n.at) c.appendChild(el("small", "", new Date(n.at).toLocaleString()));
+      box.appendChild(c);
+    });
+  }
+
+  /* রিডিম কোড: Firebase এ codes/<কোড> = {d, c, max} */
+  let usedCodes = jget("dr_codes", []);
+  $("rdGo").onclick = async () => {
+    const code = $("rdCode").value.trim().toUpperCase();
+    if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return toast("সঠিক কোড লিখুন");
+    if (usedCodes.includes(code)) return toast("এই কোড আপনি আগেই ব্যবহার করেছেন");
+    if (!cfg.dbUrl) return toast("এখন কোড রিডিম করা যাচ্ছে না");
+    const btn = $("rdGo"); btn.disabled = true;
+    try {
+      const c = await dbReq("GET", "codes/" + code);
+      const gd = Math.floor(Number(c && c.d) || 0), gc = Math.floor(Number(c && c.c) || 0);
+      if (!c || gd < 0 || gc < 0 || gd > 1e6 || gc > 1e6 || (!gd && !gc)) { toast("কোডটি সঠিক নয়"); return; }
+      const all = (await dbReq("GET", "redeemed/" + code)) || {};
+      if (all[uid]) { usedCodes.push(code); jset("dr_codes", usedCodes.slice(-200)); toast("এই কোড আপনি আগেই ব্যবহার করেছেন"); return; }
+      const max = Math.floor(Number(c.max) || 0);
+      if (max > 0 && Object.keys(all).length >= max) { toast("এই কোডের সীমা শেষ হয়ে গেছে"); return; }
+      await dbReq("PUT", "redeemed/" + code + "/" + uid, Date.now());
+      usedCodes.push(code); jset("dr_codes", usedCodes.slice(-200));
+      if (gd) award({d: 1, n: gd});
+      if (gc) award({d: 0, n: gc});
+      updateBalance(true); $("rdCode").value = "";
+      dialog("রিডিম সফল! 🎉", (gd ? "💎 +" + gd : "") + (gd && gc ? "   " : "") + (gc ? "🪙 +" + gc : ""), [{text: "দারুণ", main: true}]);
+    } catch (e) { toast("কোড যাচাই হয়নি, ইন্টারনেট দেখুন"); }
+    finally { btn.disabled = false; }
+  };
+
+  /* রেফার: referrals/<রেফারার>/<নতুন ইউজার> */
+  const refLink = () => location.href.split(/[?#]/)[0] + "?ref=" + uid;
+  let refClaimed = jget("dr_refc", []), refBusy = false;
+  (function () {
+    let r = ""; try { r = new URLSearchParams(location.search).get("ref") || ""; } catch (e) {}
+    if (/^u[a-z0-9]{8}$/.test(r) && r !== uid && !store.get("dr_refby", "")) store.set("dr_refby", r);
+    const by = store.get("dr_refby", "");
+    if (by && !LOCKED && cfg.dbUrl && store.get("dr_refsent", "") !== by)
+      dbReq("PUT", "referrals/" + by + "/" + uid, {n: pname, t: Date.now()}).then(() => store.set("dr_refsent", by)).catch(() => {});
+  })();
+  async function checkRefs() {
+    if (!cfg.dbUrl || LOCKED || refBusy) return;
+    refBusy = true;
+    try {
+      const ids = Object.keys((await dbReq("GET", "referrals/" + uid)) || {});
+      $("refCount").textContent = ids.length;
+      const fresh = ids.filter(id => !refClaimed.includes(id));
+      if (fresh.length) {
+        refClaimed = refClaimed.concat(fresh).slice(-2000); jset("dr_refc", refClaimed);
+        const g = fresh.length * REF_REWARD;
+        award({d: 0, n: g}); updateBalance(true);
+        dialog("🎉 রেফার বোনাস", fresh.length + " জন আপনার লিংকে জয়েন করেছে।\n🪙 +" + g, [{text: "দারুণ", main: true}]);
+      }
+    } catch (e) {}
+    refBusy = false;
+  }
+  function renderRefer() {
+    $("refNote").textContent = "আপনার লিংকে কেউ জয়েন করলে আপনি পাবেন 🪙" + REF_REWARD + " কয়েন";
+    $("refLink").textContent = refLink();
+    $("refCount").textContent = refClaimed.length;
+    checkRefs();
+  }
+  $("refCopy").onclick = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(refLink()).then(() => toast("লিংক কপি হয়েছে ✅"), () => toast("কপি হয়নি, লিংকটি চেপে ধরে কপি করুন"));
+    else toast("কপি হয়নি, লিংকটি চেপে ধরে কপি করুন");
+  };
+
+  /* আপনি কি অ্যাপ চান? : requests/<uid>/<সময়> */
+  let arType = "", arKind = "";
+  function chipGroup(box, items, pickFn) {
+    box.innerHTML = "";
+    items.forEach(t => {
+      const b = el("button", "mini", t); b.type = "button";
+      b.onclick = () => { [...box.children].forEach(x => x.classList.remove("sel")); b.classList.add("sel"); pickFn(t); };
+      box.appendChild(b);
+    });
+  }
+  chipGroup($("arType"), ["Android অ্যাপ", "ওয়েবসাইট", "টেলিগ্রাম বট", "গেম", "টুল / ইউটিলিটি", "অন্যান্য"], t => arType = t);
+  chipGroup($("arKind"), ["ফ্রি", "পেইড", "যেকোনো"], t => arKind = t);
+  $("arGo").onclick = async () => {
+    const msg = $("arMsg").value.trim();
+    if (!arType || !arKind) return toast("ধরন আর কেমন চান — দুটোই বাছুন");
+    if (msg.length < 5) return toast("আপনার অনুরোধ একটু বিস্তারিত লিখুন");
+    if (Date.now() - (+store.get("dr_arlast", 0) || 0) < 60000) return toast("১ মিনিট পর আবার পাঠান");
+    if (!cfg.dbUrl) return toast("এখন পাঠানো যাচ্ছে না");
+    const b = $("arGo"); b.disabled = true;
+    try {
+      await dbReq("PUT", "requests/" + uid + "/" + Date.now(), {n: pname, ty: arType, k: arKind, m: msg.slice(0, 500), t: Date.now()});
+      store.set("dr_arlast", Date.now()); $("arMsg").value = "";
+      dialog("পাঠানো হয়েছে ✅", "অ্যাডমিন আপনার অনুরোধ দেখবেন।", [{text: "ঠিক আছে", main: true}]);
+    } catch (e) { toast("পাঠানো যায়নি, ইন্টারনেট দেখুন"); }
+    b.disabled = false;
+  };
+
+  /* সাবস্ক্রিপশন */
+  function renderSubs() {
+    $("subStat").textContent = subActive() ? "⭐ সক্রিয় আছে — বাকি " + Math.ceil((sub.until - Date.now()) / 864e5) + " দিন" : "এখনো কোনো সাবস্ক্রিপশন নেই।";
+    const list = $("subList"); list.innerHTML = "";
+    SUB_PLANS.forEach(p => {
+      const card = el("div", "appcard"), aic = el("div", "aic"), info = el("div", "ainfo");
+      info.append(el("b", "", p.name), el("p", "", p.desc));
+      aic.append(el("div", "aicon", "⭐"), info); card.appendChild(aic);
+      const row = el("div", "arow");
+      const price = (p.d ? "💎" + p.d : "") + (p.d && p.c ? " + " : "") + (p.c ? "🪙" + p.c : "");
+      const b = el("button", "buy", price + " দিয়ে নিন"); b.onclick = () => buySub(p);
+      row.append(el("span", "ftype", p.days + " দিন"), b); card.appendChild(row);
+      list.appendChild(card);
+    });
+  }
+  function buySub(p) {
+    dialog("সাবস্ক্রিপশন নিশ্চিত করুন", p.name + " নিতে " + (p.c ? "🪙" + p.c : "") + (p.d ? " 💎" + p.d : "") + " লাগবে।" + (subActive() ? "\nআগের মেয়াদের সাথে যোগ হবে।" : ""), [
+      {text: "বাতিল"},
+      {text: "নিন", main: true, fn: () => {
+        if (!spend(p.d, p.c)) { dialog("ব্যালেন্স কম!", "গেম খেলে আরো 💎 ও 🪙 জমান, তারপর নিন।", [{text: "ঠিক আছে", main: true}]); return; }
+        sub = {id: p.id, until: (subActive() ? sub.until : Date.now()) + p.days * 864e5};
+        jset("dr_sub", sub); updateBalance(true); renderSubs(); syncPlayer();
+        toast("সাবস্ক্রিপশন চালু হয়েছে ⭐");
+      }}
+    ]);
+  }
+
+  /* ডেভেলপার */
+  function renderDev() {
+    $("devTitle").textContent = cfg.title;
+    if (CONF.logo && /^(data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+|https?:\/\/\S+)$/i.test(CONF.logo)) {
+      const im = document.createElement("img"); im.src = CONF.logo; im.alt = ""; $("devLogo").innerHTML = ""; $("devLogo").appendChild(im);
+    }
+    const box = $("devLinks"); box.innerHTML = "";
+    LINKS.forEach(l => {
+      const b = el("button", "linkrow"); b.type = "button";
+      b.append(el("span", "", l.t), el("span", "", "↗"));
+      b.onclick = () => l.u ? window.open(l.u, "_blank", "noopener") : toast("এই লিংক এখনো যোগ করা হয়নি");
+      box.appendChild(b);
+    });
+  }
+
+  /* র‍্যাঙ্ক: UID দিয়ে খোঁজা */
+  $("lbGo").onclick = () => {
+    const q = $("lbQ").value.trim().toLowerCase(), box = $("lbFound"); box.innerHTML = "";
+    if (!q) return;
+    const i = lbAll.findIndex(r => r.id === q);
+    if (i < 0) { box.appendChild(el("div", "gap", "এই UID এর কোনো ইউজার পাওয়া যায়নি।")); return; }
+    const r = lbAll[i], row = el("div", "lbrow" + (r.id === uid ? " me" : ""));
+    const em = el("em", "", "🪙 " + r.c); em.appendChild(el("small", "", "💎 " + r.d));
+    row.append(el("b", "", "#" + (i + 1)), avatar(r.p, r.n), el("span", "", (r.v ? "⭐ " : "") + r.n), em);
+    box.appendChild(row);
+  };
+  $("lbQ").addEventListener("keydown", e => { if (e.key === "Enter") $("lbGo").click(); });
+
+  /* Navigation */
+  const goHome = () => { updateBalance(true); showPanel("home"); };
+  $("cardSpin").onclick = () => { showPanel("spin"); drawWheel(); };
+  $("cardScratch").onclick = () => { showPanel("scratchP"); if (!sActive && !sDone) scratchReset(false); };
+  $("cardApple").onclick = () => { resetApples(); showPanel("appleP"); };
+  $("cardDaily").onclick = onDaily;
+  document.querySelectorAll(".back").forEach(b => b.onclick = goHome);
+  addEventListener("keydown", e => { if (e.key === "Escape" && current !== "home" && !document.querySelector(".veil") && !$("drawer").classList.contains("open")) goHome(); });
+
+  updateBalance(false);
+  renderCart();
+  setTimeout(checkGifts, 1500); setInterval(checkGifts, 60000);
+  loadRemote(); setInterval(loadRemote, 120000);
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* ট্যাপ রিপল + হালকা ভাইব্রেশন */
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest(".card,.btn,.back,.apple,.hist,.mini,.mi,.dots,.dx,.linkrow,.dprof,.dout");
+    if (!el || el.disabled) return;
+    if (navigator.vibrate) navigator.vibrate(12);
+    if (calm) return;
+    const r = el.getBoundingClientRect(), box = document.createElement("div"), dot = document.createElement("i");
+    const size = Math.max(r.width, r.height) * 2;
+    box.className = "fx";
+    box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    box.appendChild(dot);
+    document.body.appendChild(box);
+    dot.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1)",opacity:0}], {duration:500,easing:"ease-out",fill:"forwards"});
+    setTimeout(() => box.remove(), 520);
+  });
+
+  function confetti() {
+    if (calm) return;
+    const colors = ["#7C3AED","#0891B2","#F59E0B","#EC4899","#22C55E"];
+    for (let i = 0; i < 60; i++) {
+      const b = document.createElement("span");
+      b.className = "bit";
+      b.style.cssText = `left:50%;top:45%;background:${colors[i % colors.length]}`;
+      document.body.appendChild(b);
+      const x = (Math.random() - .5) * innerWidth, y = -Math.random() * 260 - 40;
+      b.animate([
+        {transform:"translate(0,0) rotate(0)",opacity:1},
+        {transform:`translate(${x * .7}px,${y}px) rotate(360deg)`,opacity:1,offset:.4},
+        {transform:`translate(${x}px,${innerHeight * .55}px) rotate(900deg)`,opacity:0}
+      ], {duration:1300 + Math.random() * 700,easing:"ease-out",fill:"forwards"});
+      setTimeout(() => b.remove(), 2100);
+    }
+  }
+
+  const getList = () => {
+    try { const a = JSON.parse(read("dr_history")); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  };
+  let list = getList();
+  function won(text) {
+    list = [text + "  •  " + new Date().toLocaleString(), ...list].slice(0, 10);
+    write("dr_history", JSON.stringify(list));
+    confetti();
+  }
+
+  new MutationObserver(changes => changes.forEach(c => c.addedNodes.forEach(n => {
+    if (n.classList && n.classList.contains("veil") && n.querySelector("h2").textContent === "You won!")
+      won(n.querySelector("p").textContent);
+  }))).observe(document.body, {childList:true});
+
+  new MutationObserver(() => {
+    const t = $("appleInfo").textContent;
+    if (t.startsWith("You found ")) won(t.slice(10, -1));
+  }).observe($("appleInfo"), {childList:true});
+
+  const hist = document.createElement("button");
+  hist.className = "hist";
+  hist.textContent = "📜 Reward history";
+  $("home").appendChild(hist);
+  hist.onclick = () => {
+    const v = document.createElement("div");
+    v.className = "veil";
+    v.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h2>Reward history</h2><p style="font-size:13px;max-height:50vh;overflow:auto"></p><div class="row"><button class="main">Close</button></div></div>';
+    v.querySelector("p").textContent = list.join("\n") || "No rewards yet. Play a game to see them here.";
+    v.querySelector("button").onclick = () => v.remove();
+    document.body.appendChild(v);
+  };
+
+  /* কেনাকাটায় কনফেটি */
+  new MutationObserver(changes => changes.forEach(c => c.addedNodes.forEach(n => {
+    if (n.classList && n.classList.contains("veil") && n.querySelector("h2").textContent === "ক্রয় সফল! 🎉") confetti();
+  }))).observe(document.body, {childList:true});
+
+  const two = n => String(n).padStart(2, "0");
+  function tick() {
+    const now = new Date();
+    const today = now.getFullYear() + two(now.getMonth() + 1) + two(now.getDate());
+    const span = $("cardDaily").querySelector("span");
+    if (read("dr_daily") !== today) { span.textContent = "Ready to claim"; return; }
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const s = Math.floor((next - now) / 1000);
+    span.textContent = `Next box in ${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+<div id="offlineGate" style="display:none;position:fixed;inset:0;z-index:2147483647;background:#0f1020;color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif">
+  <div>
+    <div style="font-size:64px">📡</div>
+    <h2 style="margin:12px 0 8px">ইন্টারনেট সংযোগ নেই</h2>
+    <p style="opacity:.8;margin:0 0 20px">এই অ্যাপ ব্যবহার করতে ইন্টারনেট লাগবে।<br>ওয়াইফাই বা মোবাইল ডাটা চালু করুন।</p>
+    <button onclick="window.__checkNet()" style="padding:12px 28px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:16px">আবার চেষ্টা করুন</button>
+  </div>
+</div>
+<script>
+(function(){
+  var gate=document.getElementById('offlineGate');
+  function show(on){gate.style.display=on?'flex':'none';}
+  window.__checkNet=function(){show(!navigator.onLine);};
+  window.addEventListener('offline',function(){show(true);});
+  window.addEventListener('online',function(){show(false);});
+  setInterval(window.__checkNet,3000);
+  window.__checkNet();
+})();
+</script>
+</body>
+</html>
