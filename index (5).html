@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diamond Rewards Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --base:#EEF1F6;--lt:#FFFFFF;--dk:#C3C9D6;
+  --ink:#2B3140;--ink2:#5A6275;
+  --hot:#2B3140;--hot2:#2B3140;
+  --raise:7px 7px 16px var(--dk),-7px -7px 16px var(--lt);
+  --raise-s:4px 4px 9px var(--dk),-4px -4px 9px var(--lt);
+  --inset:inset 5px 5px 11px var(--dk),inset -5px -5px 11px var(--lt);
+  --inset-s:inset 3px 3px 7px var(--dk),inset -3px -3px 7px var(--lt);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--base)}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#app{max-width:480px;height:100%;margin:0 auto;padding:16px;display:flex;flex-direction:column;
+  padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.bar{display:flex;gap:16px}
+.pill{flex:1;text-align:center;padding:12px;font-size:20px;font-weight:900;border-radius:30px;background:var(--base);box-shadow:var(--inset);color:var(--ink)}
+h1{text-align:center;font-size:22px;font-weight:900;letter-spacing:.06em;color:var(--ink);margin:18px 0 14px;text-shadow:1px 1px 0 var(--lt),-1px -1px 0 var(--dk)}
+main{flex:1;position:relative;min-height:0}
+.panel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;align-items:center;padding:6px 10px 14px}
+.panel.on{display:flex}
+#home{align-items:stretch;gap:18px}
+.card{flex:1;display:flex;align-items:center;gap:16px;padding:0 18px;cursor:pointer;text-align:left;
+  background:var(--base);border:0;border-radius:26px;box-shadow:var(--raise);color:var(--ink);transition:box-shadow .15s,transform .15s}
+.card:active{box-shadow:var(--inset);transform:scale(.985)}
+.ic{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--base);box-shadow:var(--inset)}
+.tx{display:flex;flex-direction:column}
+.card b{font-size:21px;font-weight:900}
+.card small{font-size:14px;font-weight:700;color:var(--ink2);margin-top:2px}
+.back{align-self:flex-start;margin:4px 0 10px;padding:9px 18px;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer;
+  background:var(--base);border:0;border-radius:20px;box-shadow:var(--raise-s)}
+.back:active{box-shadow:var(--inset-s)}
+.btn{width:100%;height:58px;margin-top:28px;border:0;border-radius:29px;color:var(--ink);font-size:17px;font-weight:900;cursor:pointer;
+  background:var(--base);box-shadow:var(--raise);transition:box-shadow .15s,transform .15s}
+.btn:active{box-shadow:var(--inset);transform:scale(.99)}
+.btn:disabled{opacity:.55;cursor:default}
+#ptr{color:var(--hot2);font-size:34px;margin:4px 0 -10px;line-height:1;position:relative;z-index:2;text-shadow:2px 3px 4px rgba(43,49,64,.3)}
+#wheelBox{width:300px;height:300px;max-width:88vw;max-height:88vw;border-radius:50%;padding:12px;background:var(--base);box-shadow:var(--raise)}
+#wheel{width:100%;height:100%;display:block;border-radius:50%}
+.scr{position:relative;width:300px;height:180px;margin-top:30px;touch-action:none;border-radius:24px;box-shadow:var(--raise)}
+.scr>*{position:absolute;top:0;left:0;width:100%;height:100%}
+#sReward{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:var(--ink);background:var(--base);box-shadow:var(--inset);border-radius:24px}
+#sCanvas{border-radius:24px;transition:opacity .4s}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:min(100%,336px);padding:6px}
+.apple{aspect-ratio:1;font-size:38px;background:var(--base);border:0;border-radius:22px;box-shadow:var(--raise-s);color:var(--ink);cursor:pointer;
+  white-space:pre-line;text-align:center;line-height:1.1;font-weight:900;transition:opacity .3s,transform .4s,box-shadow .15s}
+.apple:active{box-shadow:var(--inset-s)}
+.apple.pop{font-size:20px;box-shadow:var(--inset-s);animation:pop .5s}
+@keyframes pop{from{transform:scale(.5)}60%{transform:scale(1.12)}to{transform:scale(1)}}
+#info{margin:14px 0 18px;font-size:16px;font-weight:800;text-align:center;padding:10px 20px;border-radius:20px;box-shadow:var(--inset-s)}
+footer{text-align:center;font-size:12px;font-weight:600;color:var(--ink2);margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(43,49,64,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+.modal.on{display:flex}
+.box{background:var(--base);border-radius:28px;padding:24px;max-width:340px;width:100%;text-align:center;box-shadow:12px 12px 28px rgba(43,49,64,.3),-6px -6px 18px rgba(255,255,255,.6)}
+.box h2{margin:0 0 8px;font-weight:900}.box p{margin:0 0 18px;color:var(--ink2);font-size:15px;font-weight:700}
+.row{display:flex;gap:12px;justify-content:center}
+.row button{padding:12px 22px;border-radius:22px;border:0;font-size:15px;font-weight:800;cursor:pointer}
+.ok{background:var(--base);color:var(--ink);box-shadow:var(--raise-s)}
+.no{background:var(--base);color:var(--ink);box-shadow:var(--raise-s)}
+.row button:active{box-shadow:var(--inset-s)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:22px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30;width:max-content;max-width:90vw}
+#toast.on{opacity:1}
+#bar{height:14px;border-radius:7px;overflow:hidden;margin-top:12px;box-shadow:var(--inset-s)}
+#bar i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#9AA3B5,#2B3140)}
+.card{min-height:84px}
+#shop{align-items:stretch}
+.chips{display:flex;gap:12px;overflow-x:auto;padding:8px 6px 14px;margin:0 -4px;flex:none}
+.chip{flex:none;padding:9px 16px;border:0;border-radius:18px;background:var(--base);box-shadow:var(--raise-s);color:var(--ink);font-size:14px;font-weight:800;cursor:pointer}
+.chip.on{box-shadow:var(--inset-s)}
+#list{display:flex;flex-direction:column;gap:16px;padding:4px 6px 8px}
+.item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:24px;background:var(--base);box-shadow:var(--raise)}
+.item .ic{width:54px;height:54px;font-size:25px}
+.item .tx{flex:1;min-width:0}
+.item b{font-size:16px;font-weight:900}
+.item small{font-size:12.5px;font-weight:700;color:var(--ink2);line-height:1.25;margin-top:1px}
+.price{align-self:flex-start;margin-top:6px;padding:3px 11px;border-radius:12px;box-shadow:var(--inset-s);font-size:13px;font-weight:900}
+.mini{flex:none;min-width:88px;padding:11px 12px;border:0;border-radius:18px;background:var(--base);box-shadow:var(--raise-s);color:var(--ink);font-size:14px;font-weight:900;cursor:pointer}
+.mini:active{box-shadow:var(--inset-s)}
+.mini.dl{box-shadow:var(--inset-s)}
+.empty{text-align:center;font-weight:800;color:var(--ink2);padding:30px 10px}
+.ic{overflow:hidden}.ic img{width:100%;height:100%;object-fit:cover}.item .ic{border-radius:16px}
+.in{width:100%;padding:12px 14px;margin:0 0 12px;border:0;border-radius:14px;background:var(--base);box-shadow:var(--inset-s);color:var(--ink);font:inherit;font-weight:700}
+#auth{position:fixed;inset:0;z-index:20;background:var(--base);display:none;align-items:center;justify-content:center;padding:24px}#auth.on{display:flex}
+.lnk{background:none;border:0;color:var(--ink2);font-weight:800;text-decoration:underline;margin-top:12px;cursor:pointer}
+#fakeBan{display:none;height:50px;margin-top:6px;border-radius:14px;box-shadow:var(--inset-s);align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ink2)}
+#me{align-items:stretch}
+
+.rank{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;box-shadow:var(--inset-s)}
+.lbRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;margin-bottom:12px;border-radius:18px;background:var(--base);box-shadow:var(--raise-s)}
+.lbRow.me{box-shadow:var(--inset-s)}
+.lbRow .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.lbRow small{color:var(--ink2);font-weight:700;font-size:12px}
+.badgeV{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;margin-left:6px;vertical-align:-3px}
+.pbar{height:10px;border-radius:5px;box-shadow:var(--inset-s);overflow:hidden;margin-top:5px;display:block}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#9AA3B5,#2B3140);border-radius:5px}
+#crown{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(238,241,246,.97);overflow:hidden}
+#crownBox{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:2;padding:20px}
+.crownBig{font-size:92px;animation:crownPop .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes crownPop{0%{transform:scale(0) rotate(-40deg)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.confetti{position:absolute;top:-30px;width:10px;height:15px;border-radius:3px;animation:fall linear forwards;z-index:1}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.logoWrap{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:12px}
+.logoSvg{width:80px;height:80px;filter:drop-shadow(0 10px 14px rgba(43,49,64,.28))}
+.logoName{font-size:22px;font-weight:900;letter-spacing:.06em;text-shadow:1px 1px 0 var(--lt),-1px -1px 0 var(--dk)}
+.logoSub{font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.14em}
+.tglRow{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;font-weight:800}
+.switch{position:relative;width:52px;height:30px;border-radius:15px;box-shadow:var(--inset-s);cursor:pointer;flex:none}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--dk);transition:.2s}
+.switch.on i{left:25px;background:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><div class="pill" id="tD">💎 0</div><div class="pill" id="tC">🪙 0</div><button class="pill" id="bMe" style="flex:none;width:58px;border:0;cursor:pointer">👤</button></div>
+  <h1>DIAMOND REWARDS PRO</h1>
+  <div id="ann" style="display:none;text-align:center;font-weight:800;font-size:14px;padding:10px 16px;margin:0 6px 12px;border-radius:18px;box-shadow:var(--inset-s)"></div>
+  <div id="pid" style="text-align:center;font-size:12px;font-weight:700;color:var(--ink2);margin:-8px 0 8px"></div>
+  <main>
+    <section class="panel on" id="home">
+      <button class="card" data-go="spin"><span class="ic">🎡</span><span class="tx"><b>Spin wheel</b><small>Watch a video and spin for rewards</small></span></button>
+      <button class="card" data-go="scratch"><span class="ic">🎟️</span><span class="tx"><b>Scratch card</b><small>Scratch to reveal your reward</small></span></button>
+      <button class="card" data-go="apple"><span class="ic">🍏</span><span class="tx"><b>Pick apple</b><small>Pick an apple and try your luck</small></span></button>
+      <button class="card" data-go="shop"><span class="ic">🛍️</span><span class="tx"><b>Premium shop</b><small>Unlock premium apps with coins and diamonds</small></span></button>
+      <button class="card" id="daily"><span class="ic">🎁</span><span class="tx"><b>Daily bonus</b><small>One lucky box every day</small></span></button>
+      <button class="card" id="free"><span class="ic">💰</span><span class="tx"><b>Free coins</b><small>Watch a video for free coins</small></span></button>
+      <button class="card" data-go="lb"><span class="ic">🏆</span><span class="tx"><b>Leaderboard</b><small>Top diamond earners — beat them!</small></span></button>
+      <button class="card" data-go="ms"><span class="ic">🎯</span><span class="tx"><b>Daily missions</b><small>Complete tasks and earn extra rewards</small></span></button>
+    </section>
+
+    <section class="panel" id="spin">
+      <button class="back">← Back</button>
+      <div id="ptr">▼</div>
+      <div id="wheelBox"><canvas id="wheel" width="600" height="600"></canvas></div>
+      <button class="btn" id="bSpin">SPIN NOW (WATCH AD)</button>
+    </section>
+
+    <section class="panel" id="scratch">
+      <button class="back">← Back</button>
+      <div class="scr"><div id="sReward">?</div><canvas id="sCanvas"></canvas></div>
+      <button class="btn" id="bScratch" style="margin-top:40px">GET CARD (WATCH AD)</button>
+    </section>
+
+    <section class="panel" id="apple">
+      <button class="back">← Back</button>
+      <div id="info">Pick an apple (watch a short ad)</div>
+      <div id="grid"></div>
+      <button class="btn" id="bAgain" style="display:none">PLAY AGAIN</button>
+    </section>
+
+    <section class="panel" id="lb">
+      <button class="back">← Back</button>
+      <div id="info" style="display:flex;align-items:center;justify-content:space-between;gap:10px">🏆 Top players by diamonds<button class="mini" id="lbRef" style="margin:0;padding:7px 14px">↻ Refresh</button></div>
+      <div id="lbList" style="width:100%"></div>
+    </section>
+
+    <section class="panel" id="ms">
+      <button class="back">← Back</button>
+      <div id="info">🎯 Daily missions — progress resets every day</div>
+      <div id="mList" style="width:100%"></div>
+    </section>
+
+    <section class="panel" id="me">
+      <button class="back">← Back</button>
+      <div class="item" style="flex-direction:column;align-items:stretch;gap:6px"><small>Profile</small><b id="mName" style="font-size:20px"></b><small>Email</small><b id="mEm" style="font-size:13px;word-break:break-all"></b>
+      <small>Display name (shown on the leaderboard)</small><input class="in" id="mNm" maxlength="20" placeholder="Your name"><button class="mini" id="mSv">Save name</button>
+      <small>Your UID (give this to friends &amp; admin)</small><b id="mId" style="font-size:24px;letter-spacing:.08em"></b><button class="mini" id="mCp">Copy UID</button></div>
+      <div class="item" style="flex-direction:column;align-items:stretch;gap:6px"><small>🎁 Have a promo code?</small><input class="in" id="redIn" placeholder="Enter promo code" style="text-transform:uppercase"><button class="mini" id="mRed">Redeem code</button>
+      <small>🤝 Referral — enter a friend's UID, you BOTH get a bonus</small><input class="in" id="refIn" placeholder="Friend's UID" inputmode="numeric"><button class="mini" id="mRef">Use referral</button></div>
+      <div class="item"><span class="tx"><b>🔊 Sound effects</b><small>Win sounds and celebrations</small></span><span class="switch" id="swSnd"><i></i></span></div>
+      <div id="mLinks"></div><button class="btn" id="mOut" style="margin-top:22px">LOG OUT</button>
+    </section>
+
+    <section class="panel" id="shop">
+      <button class="back">← Back</button>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="c">🪙 Coins</button>
+        <button class="chip" data-f="d">💎 Diamonds</button>
+        <button class="chip" data-f="own">Owned</button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+  <div id="fakeBan">Test banner ad</div>
+  <footer>Luck-based game for entertainment only. Rewards are virtual — no real money, cash or prizes.</footer>
+</div>
+
+<div class="modal" id="ask"><div class="box"><h2 id="aT"></h2>
+  <p>Watch a short video to continue. Your reward is given after the full video is watched.</p>
+  <div class="row"><button class="no" id="aNo">Cancel</button><button class="ok" id="aYes">Watch video</button></div></div></div>
+<div class="modal" id="ad"><div class="box"><h2>📺 Video Ad</h2>
+  <p id="adT">Playing… 5s</p><div id="bar"><i></i></div></div></div>
+<div class="modal" id="res"><div class="box"><h2>You won!</h2><p id="rT" style="font-size:30px;font-weight:900;color:var(--ink)"></p>
+  <div class="row"><button class="ok" id="rOk">Awesome</button></div></div></div>
+<div class="modal" id="buy"><div class="box"><h2 id="bT">Unlock app</h2>
+  <p id="bP"></p>
+  <div class="row"><button class="no" id="bNo">Cancel</button><button class="ok" id="bYes">Unlock</button></div></div></div>
+<div class="modal on" id="lock" style="display:none;background:rgba(238,241,246,.96)"><div class="box"><h2 id="lT"></h2><p id="lP"></p><button class="lnk" id="lOut">Log out</button></div></div>
+<div class="modal" id="inf"><div class="box"><h2 id="iT"></h2><p id="iB" style="white-space:pre-line"></p><div class="row"><button class="ok" id="iOk">OK</button></div></div></div>
+<div id="auth"><div class="box"><div class="logoWrap"><svg class="logoSvg" viewBox="0 0 100 100"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B93A8"/><stop offset="1" stop-color="#2B3140"/></linearGradient></defs><polygon points="50,8 88,38 50,94 12,38" fill="url(#dg)"/><polygon points="50,8 68,38 50,94 32,38" fill="#fff" opacity=".22"/><polygon points="12,38 88,38 50,52" fill="#fff" opacity=".35"/></svg><span class="logoName">DIAMOND REWARDS</span><span class="logoSub">PRO · PLAY · EARN · WIN</span></div><p id="auP">Log in or create an account</p>
+  <input class="in" id="auE" type="email" placeholder="Email" autocomplete="email"><input class="in" id="auW" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
+  <div class="row"><button class="ok" id="auL">Log in</button><button class="ok" id="auS">Sign up</button></div><button class="lnk" id="auF">Forgot password?</button></div></div>
+<div id="crown"><div id="crownBox"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let WHEEL=[[1,5],[0,20],[1,2],[0,50],[1,10],[0,10],[1,1],[0,100]]; // [isDiamond, amount]
+let AD_SECONDS=5; // simulated video length — replace with a real ad SDK if needed
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const lbl=r=>(r[0]?'💎':'🪙')+' +'+r[1];
+let CFG={dp:[1,2,3,5,10],cp:[10,20,30,50,100],ch:50,daily:{dmin:5,dmax:10,cmin:50,cmax:100,chance:50},free:{cur:0,amt:50,cd:10}};
+let ME={},LINKS={},AUTH=null;
+const rand=()=>Math.random()*100<CFG.ch?[1,pick(CFG.dp)]:[0,pick(CFG.cp)];
+const today=()=>{const d=new Date();return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+let claims={};
+const claimed=(k,lim)=>{const v=claims[k]||store.get('c_'+k,'');return lim==='once'?!!v:lim==='always'?false:lim==='hourly'?!!v&&Date.now()-(+v)<36e5:v===today()};
+const mk=l=>l==='once'?'once':l==='hourly'?String(Date.now()):today();
+const markClaim=(k,v)=>{claims[k]=v;store.set('c_'+k,v);if(fb)fb.upd({['claims.'+k]:v})};
+
+// ---------- storage (safe) ----------
+const store={get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let D=+store.get('diamonds',0), C=+store.get('coins',0), shown=[D,C];
+function save(){store.set('diamonds',D);store.set('coins',C)}
+function award(r){r[0]?D+=r[1]:C+=r[1];save();if(fb)fb.upd({[r[0]?'diamonds':'coins']:fb.inc(r[1])})}
+function count(el,icon,from,to){
+  if(from===to){el.textContent=icon+' '+to;return}
+  const t0=performance.now();
+  (function f(t){const p=Math.min(1,(t-t0)/700);el.textContent=icon+' '+Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0);
+}
+function bal(anim){
+  if(anim){count($('#tD'),'💎',shown[0],D);count($('#tC'),'🪙',shown[1],C)}
+  else{$('#tD').textContent='💎 '+D;$('#tC').textContent='🪙 '+C}
+  shown=[D,C];
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+function setIc(el,icon,img){el.textContent='';if(img){const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onerror=()=>{el.textContent=icon||'📱'};i.src=img;el.appendChild(i)}else el.textContent=icon}
+function result(r){if(!r)return;$('#rT').textContent=lbl(r);$('#res').classList.add('on');beep(760,.12);setTimeout(()=>beep(980,.16),130)}
+$('#rOk').onclick=()=>$('#res').classList.remove('on');
+
+// ---------- navigation ----------
+function show(id){$$('.panel').forEach(p=>p.classList.toggle('on',p.id===id))}
+$$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='apple')resetApples();if(b.dataset.go==='shop')renderShop();if(b.dataset.go==='lb')loadLb();if(b.dataset.go==='ms')renderM();show(b.dataset.go)});
+$$('.back').forEach(b=>b.onclick=()=>{if($('#bSpin').disabled)return;bal(true);show('home');ADS.maybe()});
+
+// ---------- (simulated) rewarded ad ----------
+// ---------- AdMob bridge (real ads inside the Android WebView app; simulated in a browser) ----------
+const ADS={on:true,test:true,bn:true,ev:2,gap:45,n:0,last:0,cb:{},
+ ids:{banner:'ca-app-pub-5059599889090621/7036525404',inter:'ca-app-pub-5059599889090621/8730035973',rint:'ca-app-pub-5059599889090621/1564706875',rew:'ca-app-pub-5059599889090621/6625461866'},
+ tid:{banner:'ca-app-pub-3940256099942544/6300978111',inter:'ca-app-pub-3940256099942544/1033173712',rint:'ca-app-pub-3940256099942544/5354046379',rew:'ca-app-pub-3940256099942544/5224354917'},
+ id(k){return(this.test?this.tid:this.ids)[k]},
+ apply(){const N=window.AndroidAds,b=this.on&&this.bn;if(N){b?N.show('banner',this.id('banner'),''):N.hideBanner()}$('#fakeBan').style.display=!N&&b?'flex':'none'},
+ maybe(){if(!this.on||!this.ev)return;this.n++;if(this.n%this.ev===0&&Date.now()-this.last>this.gap*1000)this.show('inter')},
+ show(kind){return new Promise(res=>{
+  if(!this.on)return res('earned');
+  if(kind==='inter')this.last=Date.now();
+  const N=window.AndroidAds;
+  if(N){const k='a'+Date.now()+rnd(999);this.cb[k]=res;setTimeout(()=>{if(this.cb[k]){delete this.cb[k];res('failed')}},25000);N.show(kind,this.id(kind),k)}
+  else fakeAd(kind==='inter'?3:AD_SECONDS,res)})}};
+window.__ad=(k,st)=>{const f=ADS.cb[k];if(f){delete ADS.cb[k];f(st)}};
+function fakeAd(sec,res){const m=$('#ad'),bar=$('#bar i'),t=$('#adT');m.classList.add('on');const t0=Date.now();
+  const iv=setInterval(()=>{const e=(Date.now()-t0)/1000;bar.style.width=Math.min(100,e/sec*100)+'%';t.textContent='Playing… '+Math.max(0,Math.ceil(sec-e))+'s';
+   if(e>=sec){clearInterval(iv);m.classList.remove('on');bar.style.width='0';res('earned')}},100)}
+// kind: 'rew' = Rewarded, 'rint' = Rewarded Interstitial
+function askAd(title,onEarned,after,kind){
+  $('#aT').textContent=title;$('#ask').classList.add('on');
+  $('#aNo').onclick=()=>$('#ask').classList.remove('on');
+  $('#aYes').onclick=()=>{$('#ask').classList.remove('on');playAd(onEarned,after,kind)};
+}
+async function playAd(onEarned,after,kind){const r=await ADS.show(kind||'rew');
+  if(r==='earned'){onEarned();after()}else toast(r==='failed'?'Ad not available right now. Try again in a moment.':'Watch the full video to get your reward.')}
+
+// ---------- wheel ----------
+const wc=$('#wheel'),wx=wc.getContext('2d');
+function drawWheel(){wx.clearRect(0,0,600,600);wx.shadowColor="transparent";wx.shadowBlur=0;wx.shadowOffsetY=0;
+  const W=600,cx=W/2,R=W/2-26,sw=Math.PI*2/WHEEL.length;
+  const bg=['#FFFFFF','#DCE1EA'],fg=['#2B3140','#2B3140'];
+  wx.textAlign='center';wx.textBaseline='middle';wx.font='800 34px Nunito,system-ui,sans-serif';
+  WHEEL.forEach((r,i)=>{
+    const a0=-Math.PI/2+i*sw,k=i%2;
+    wx.fillStyle=bg[k];wx.beginPath();wx.moveTo(cx,cx);wx.arc(cx,cx,R,a0,a0+sw);wx.closePath();wx.fill();
+    wx.save();wx.translate(cx,cx);wx.rotate(a0+sw/2);wx.fillStyle=fg[k];wx.fillText((r[0]?'💎':'🪙')+r[1],R*.62,0);wx.restore();
+  });
+  const g=wx.createLinearGradient(0,0,W,W);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#B4BBCB');
+  wx.lineWidth=18;wx.strokeStyle=g;wx.beginPath();wx.arc(cx,cx,R+2,0,7);wx.stroke();
+  const h=wx.createRadialGradient(cx-14,cx-14,4,cx,cx,R*.17);h.addColorStop(0,'#FFFFFF');h.addColorStop(1,'#C3C9D6');
+  wx.fillStyle=h;wx.shadowColor='rgba(43,49,64,.4)';wx.shadowBlur=14;wx.shadowOffsetY=4;
+  wx.beginPath();wx.arc(cx,cx,R*.15,0,7);wx.fill();
+}
+drawWheel();
+
+let spinIdx=0;
+$('#bSpin').onclick=()=>askAd('Spin the wheel',()=>{spinIdx=rnd(WHEEL.length);award(WHEEL[spinIdx]);bumpM('spin')},()=>{
+  const b=$('#bSpin');b.disabled=true;
+  wc.style.transition='none';wc.style.transform='rotate(0deg)';wc.offsetWidth;
+  const target=360*5+(360-(spinIdx+.5)*(360/WHEEL.length));
+  wc.style.transition='transform 4s cubic-bezier(.12,.6,.2,1)';wc.style.transform='rotate('+target+'deg)';
+  setTimeout(()=>{bal(true);b.disabled=false;result(WHEEL[spinIdx])},4100);
+});
+
+// ---------- scratch card ----------
+const sc=$('#sCanvas'),sx=sc.getContext('2d');
+let sActive=false,sDone=false,sReward=null,drawing=false;
+function overlay(){
+  const w=sc.width=300,h=sc.height=180;sx.globalCompositeOperation='source-over';
+  sx.clearRect(0,0,w,h);sx.fillStyle='#C3C9D6';sx.beginPath();
+  if(sx.roundRect)sx.roundRect(0,0,w,h,24);
+  else{const r=24;sx.moveTo(r,0);sx.arcTo(w,0,w,h,r);sx.arcTo(w,h,0,h,r);sx.arcTo(0,h,0,0,r);sx.arcTo(0,0,w,0,r);sx.closePath()}
+  sx.fill();
+  sx.fillStyle='#2B3140';sx.font='800 18px Nunito,system-ui';sx.textAlign='center';
+  sx.fillText(sActive?'SCRATCH HERE':'WATCH AD TO UNLOCK',w/2,h/2+6);
+}
+overlay();
+function pos(e){const r=sc.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*180/r.height]}
+function stroke(e){
+  const[x,y]=pos(e);sx.globalCompositeOperation='destination-out';sx.lineWidth=28;sx.lineCap=sx.lineJoin='round';
+  sx.lineTo(x,y);sx.stroke();sx.beginPath();sx.moveTo(x,y);
+}
+sc.onpointerdown=e=>{if(!sActive||sDone)return;drawing=true;sc.setPointerCapture(e.pointerId);const[x,y]=pos(e);sx.beginPath();sx.moveTo(x,y);stroke(e)};
+sc.onpointermove=e=>{if(drawing)stroke(e)};
+sc.onpointercancel=()=>{drawing=false};
+sc.onpointerup=()=>{
+  if(!drawing)return;drawing=false;
+  const d=sx.getImageData(0,0,300,180).data;let c=0,n=0;
+  for(let i=3;i<d.length;i+=4*40){n++;if(d[i]<40)c++}
+  if(c/n>.45){sDone=true;sc.style.opacity=0;setTimeout(()=>{bal(true);$('#bScratch').disabled=false;result(sReward)},420)}
+};
+$('#bScratch').onclick=()=>askAd('Get a scratch card',()=>{sReward=rand();award(sReward);bumpM('scratch')},()=>{
+  $('#sReward').textContent=lbl(sReward);sc.style.transition='none';sc.style.opacity=1;sc.offsetWidth;sc.style.transition='';
+  sActive=true;sDone=false;overlay();$('#bScratch').disabled=true;
+});
+
+// ---------- apples ----------
+const grid=$('#grid'),apples=[];let aDone=false,aReward=null;
+for(let i=0;i<6;i++){const b=document.createElement('button');b.className='apple';b.textContent='🍏';
+  b.onclick=()=>{if(aDone)return;askAd('Pick this apple',()=>{aReward=rand();award(aReward);bumpM('apple')},()=>{
+    aDone=true;apples.forEach((a,j)=>{if(j!==i)a.style.opacity=.35});
+    b.classList.add('pop');b.textContent=(aReward[0]?'💎':'🪙')+'\n+'+aReward[1];
+    $('#info').textContent='You found '+lbl(aReward)+'!';$('#bAgain').style.display='';bal(true);
+  })};grid.appendChild(b);apples.push(b)}
+function resetApples(){aDone=false;apples.forEach(a=>{a.textContent='🍏';a.style.opacity=1;a.classList.remove('pop')});
+  $('#info').textContent='Pick an apple (watch a short ad)';$('#bAgain').style.display='none'}
+$('#bAgain').onclick=resetApples;
+
+// ---------- premium shop ----------
+// cur: 0 = coins, 1 = diamonds. Put your real download link in `url` for each app.
+let APPS=[
+  {id:'photo',ic:'🖼️',n:'Photo Editor Pro',d:'Filters, retouch and layers. No watermark.',cur:0,p:800,url:''},
+  {id:'video',ic:'🎬',n:'Video Studio Pro',d:'Trim, merge and export in full HD.',cur:1,p:60,url:''},
+  {id:'music',ic:'🎧',n:'Music Player Premium',d:'Equalizer, offline playlists, no ads.',cur:0,p:500,url:''},
+  {id:'vpn',ic:'🛡️',n:'Secure VPN Pro',d:'Fast private browsing on any network.',cur:1,p:80,url:''},
+  {id:'files',ic:'📁',n:'File Manager Pro',d:'Clean storage, vault and cloud tools.',cur:0,p:400,url:''},
+  {id:'pdf',ic:'📄',n:'PDF Toolkit Pro',d:'Edit, sign, merge and compress PDFs.',cur:0,p:1200,url:''},
+  {id:'rec',ic:'🎥',n:'Screen Recorder Pro',d:'Record screen and audio with no limits.',cur:1,p:40,url:''},
+  {id:'boost',ic:'🚀',n:'Game Booster',d:'Free up memory for smoother games.',cur:0,p:1500,url:''},
+  {id:'keys',ic:'⌨️',n:'Keyboard Themes Pro',d:'100+ themes, fonts and sound packs.',cur:1,p:25,url:''},
+  {id:'plan',ic:'📝',n:'Notes & Planner Pro',d:'Notes, tasks and reminders in one place.',cur:0,p:600,url:''}
+];
+let owned=[];try{owned=JSON.parse(store.get('owned','[]'))||[]}catch(e){}
+let flt='all',pending=null;
+const cl=a=>(a.cur?'💎 ':'🪙 ')+a.p;
+function renderShop(){
+  const L=$('#list');L.innerHTML='';
+  const items=APPS.filter(a=>flt==='all'||(flt==='c'&&!a.cur)||(flt==='d'&&a.cur)||(flt==='own'&&owned.includes(a.id)));
+  if(!items.length){L.innerHTML='<div class="empty">Nothing here yet. Unlock an app to see it in this list.</div>';return}
+  items.forEach(a=>{
+    const has=owned.includes(a.id),row=document.createElement('div');row.className='item';
+    row.innerHTML='<span class="ic"></span><span class="tx"><b></b><small></small>'+(has?'':'<span class="price">'+cl(a)+'</span>')+'</span>';
+    setIc(row.querySelector('.ic'),a.ic,a.img);row.querySelector('b').textContent=a.n;row.querySelector('small').textContent=a.d;
+    const b=document.createElement('button');b.className='mini'+(has?' dl':'');b.textContent=has?'Download':'Unlock';
+    b.onclick=()=>has?download(a):ask2(a);row.appendChild(b);L.appendChild(row);
+  });
+}
+$$('.chip').forEach(c=>c.onclick=()=>{flt=c.dataset.f;$$('.chip').forEach(x=>x.classList.toggle('on',x===c));renderShop()});
+function ask2(a){
+  if((a.cur?D:C)<a.p){toast('Not enough '+(a.cur?'diamonds':'coins')+' yet. Play a game to earn more.');return}
+  pending=a;$('#bP').textContent='Unlock '+a.n+' for '+cl(a)+'?';$('#buy').classList.add('on');
+}
+$('#bNo').onclick=()=>{pending=null;$('#buy').classList.remove('on')};
+$('#bYes').onclick=()=>{
+  const a=pending;$('#buy').classList.remove('on');if(!a)return;pending=null;
+  if((a.cur?D:C)<a.p){toast('Not enough '+(a.cur?'diamonds':'coins'));return}
+  a.cur?D-=a.p:C-=a.p;owned.push(a.id);save();store.set('owned',JSON.stringify(owned));if(fb){fb.upd({[a.cur?'diamonds':'coins']:fb.inc(-a.p),owned:fb.arr(a.id)});fb.log('purchases',{app:a.n,cur:a.cur,price:a.p})}
+  bal(true);renderShop();toast(a.n+' unlocked. Tap Download to get it.');
+};
+function download(a){
+  if(a.url){ADS.show('inter').then(()=>window.open(a.url,'_blank','noopener'));return}
+  toast('Download link for '+a.n+' is not added yet.');
+}
+
+// ---------- daily bonus ----------
+$('#daily').onclick=()=>{
+  if(claimed('daily','daily')){toast('Already claimed today. Come back tomorrow!');return}
+  let b;askAd('Claim daily bonus',()=>{const g=CFG.daily;b=Math.random()*100<g.chance?[1,g.dmin+rnd(g.dmax-g.dmin+1)]:[0,g.cmin+rnd(g.cmax-g.cmin+1)];award(b);markClaim('daily',today())},()=>{bal(true);result(b)},'rint');
+};
+
+$('#free').onclick=()=>{const f=CFG.free,left=f.cd*60000-(Date.now()-(+store.get('c_free',0)));if(left>0)return toast('Next free coins in '+Math.ceil(left/60000)+' min');
+  const r=[+f.cur||0,+f.amt||50];askAd('Get free coins',()=>{award(r);store.set('c_free',Date.now())},()=>{bal(true);result(r)})};
+$('#iOk').onclick=()=>$('#inf').classList.remove('on');
+
+// ---------- extras: sound, leaderboard, missions, referral, promo ----------
+const esc=t=>String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let SND=store.get('snd','1')==='1';
+function beep(f,d){if(!SND)return;try{const C=window.AudioContext||window.webkitAudioContext,a=beep.c||(beep.c=new C()),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f||660;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.14,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+(d||.1));o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(d||.1)+.05)}catch(e){}}
+function sWnd(){$('#swSnd').classList.toggle('on',SND)}
+$('#swSnd').onclick=()=>{SND=!SND;store.set('snd',SND?'1':'0');sWnd();beep(700,.1)};
+let myUid=null;
+
+// leaderboard
+let LB=[];
+async function loadLb(){const L=$('#lbList');if(!db){L.innerHTML='<div class="empty">Log in to see the leaderboard.</div>';return}
+ L.innerHTML='<div class="empty">Loading…</div>';
+ try{const s=await F.getDocs(F.query(F.collection(db,'users'),F.orderBy('diamonds','desc'),F.limit(20)));
+  LB=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(!LB.length){L.innerHTML='<div class="empty">No players yet.</div>';return}
+  L.innerHTML='';LB.forEach((u,i)=>{const r=document.createElement('div');r.className='lbRow'+(u.id===myUid?' me':'');
+   r.innerHTML='<span class="rank">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span class="tx"><b>'+esc(u.name||u.email||'Player')+(u.verified?'<span class="badgeV">✔</span>':'')+(u.upgraded?' 👑':'')+'</b><small>UID '+esc(u.pid)+'</small></span><b>💎 '+(u.diamonds||0)+'</b>';
+   L.appendChild(r)})}catch(e){L.innerHTML='<div class="empty">Could not load leaderboard. Check your connection.</div>'}}
+$('#lbRef').onclick=loadLb;
+
+// daily missions
+let MISSIONS=[{id:'spin',ic:'🎡',n:'Spin the wheel',need:3,r:[0,30]},{id:'scratch',ic:'🎟️',n:'Scratch cards',need:2,r:[1,2]},{id:'apple',ic:'🍏',n:'Pick apples',need:2,r:[0,25]}];
+let prog=null;try{prog=JSON.parse(store.get('prog','null'))}catch(e){}
+if(!prog||prog.date!==today())prog={date:today(),c:{}};
+const pC=k=>prog.c[k]||0;
+function bumpM(k){prog.c[k]=pC(k)+1;store.set('prog',JSON.stringify(prog));if($('#ms').classList.contains('on'))renderM()}
+function renderM(){const L=$('#mList');L.innerHTML='';
+ MISSIONS.forEach(m=>{const cl=claimed('m_'+m.id,'daily'),ok=pC(m.id)>=m.need;
+  const d=document.createElement('div');d.className='lbRow';
+  d.innerHTML='<span class="rank">'+m.ic+'</span><span class="tx"><b>'+m.n+'</b><small style="display:flex;justify-content:space-between"><span>'+lbl(m.r)+'</span><span>'+Math.min(pC(m.id),m.need)+'/'+m.need+'</span></small><span class="pbar"><i style="width:'+Math.min(100,pC(m.id)/m.need*100)+'%"></i></span></span>';
+  const b=document.createElement('button');b.className='mini';b.textContent=cl?'✅ Done':ok?'Claim':'0/'+m.need;b.disabled=cl||!ok;
+  b.onclick=()=>{if(claimed('m_'+m.id,'daily')||pC(m.id)<m.need)return;award(m.r);markClaim('m_'+m.id,today());bal(true);beep(880,.18);result(m.r);renderM()};
+  d.appendChild(b);L.appendChild(d)})}
+
+// referral — both sides get a bonus
+CFG.referral={self:[1,5],ref:[0,100]};
+$('#mRef').onclick=async()=>{const code=$('#refIn').value.trim();if(!code)return toast("Enter your friend's UID");
+ if(ME.referredBy)return toast('You already used a referral code');if(!ME.pid)return toast('Log in first');if(code===ME.pid)return toast('That is your own UID');
+ const btn=$('#mRef');btn.disabled=true;try{
+  const s=await F.getDocs(F.query(F.collection(db,'users'),F.where('pid','==',code),F.limit(1)));
+  if(s.empty){toast('No player found with this UID');btn.disabled=false;return}
+  const other=s.docs[0],B=CFG.referral;
+  award(B.self);bal(true);
+  await F.updateDoc(F.doc(db,'users',other.id),{coins:F.increment(B.ref[0]?0:B.ref[1]),diamonds:F.increment(B.ref[0]?B.ref[1]:0)});
+  await fb.upd({referredBy:code});fb.log('referrals',{by:ME.pid,to:code});
+  beep(880,.2);result(B.self);btn.textContent='Referred ✔'}catch(e){toast('Referral failed, try again');btn.disabled=false}};
+
+// promo code redeem
+$('#mRed').onclick=async()=>{const code=$('#redIn').value.trim().toUpperCase();if(!code)return toast('Enter a promo code');
+ if(!db)return toast('Log in first');const btn=$('#mRed');btn.disabled=true;try{
+  const s=await F.getDocs(F.query(F.collection(db,'codes'),F.where('code','==',code),F.limit(1)));
+  if(s.empty){toast('Invalid code');btn.disabled=false;return}
+  const doc0=s.docs[0],d=doc0.data();
+  if(d.active===false){toast('This code has expired');btn.disabled=false;return}
+  await F.runTransaction(db,async t=>{const cur=await t.get(F.doc(db,'codes',doc0.id));const u=cur.data();if((u.uses||0)>=(u.max||1))throw new Error('full');t.update(F.doc(db,'codes',doc0.id),{uses:F.increment(1)})});
+  const r=[+d.cur||0,+d.amt||0];award(r);bal(true);fb.log('redemptions',{code,cur:r[0],amt:r[1]});
+  $('#redIn').value='';beep(880,.2);result(r)}catch(e){toast(e.message==='full'?'Code fully used':'Redeem failed, try again');btn.disabled=false}};
+
+// upgrade celebration with confetti
+function showUpgrade(){const o=$('#crown'),bx=$('#crownBox');o.style.display='flex';
+ for(let i=0;i<70;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=['#2B3140','#8B93A8','#FFD166','#EF476F','#06D6A0','#118AB2'][i%6];c.style.animationDelay=(Math.random()*1)+'s';c.style.animationDuration=(1.8+Math.random()*1.6)+'s';o.appendChild(c)}
+ bx.innerHTML='<div class="crownBig">👑</div><h2 style="margin:14px 0 6px;font-size:26px;letter-spacing:.05em">CONGRATULATIONS!</h2><p style="font-weight:800;color:var(--ink2);margin:0 0 18px">Your account has been <b style="color:var(--ink)">UPGRADED</b>!<br>You received the 👑 VIP crown.</p>';
+ const b=document.createElement('button');b.className='btn';b.style.marginTop='6px';b.textContent='AMAZING!';b.onclick=()=>o.style.display='none';bx.appendChild(b);
+ beep(660,.15);setTimeout(()=>beep(880,.18),180);setTimeout(()=>beep(1100,.3),400)}
+
+// ---------- account ----------
+function renderMe(){$('#mName').innerHTML=esc(ME.name||ME.email||'Player')+(ME.verified?'<span class="badgeV">✔</span>':'')+(ME.upgraded?' 👑':'');
+ $('#mEm').textContent=ME.email||'';$('#mId').textContent=ME.pid||'';
+ if(ME.name&&!$('#mNm').value)$('#mNm').value=ME.name;
+ if(ME.referredBy)$('#mRef').textContent='Referred ✔';
+ const L=$('#mLinks');L.innerHTML='';
+  [['Privacy policy',LINKS.privacy],['Support',LINKS.support]].forEach(([t,u])=>{if(!u)return;const b=document.createElement('button');b.className='mini';b.style.margin='10px 8px 0 0';b.textContent=t;b.onclick=()=>window.open(u,'_blank','noopener');L.appendChild(b)})}
+$('#mSv').onclick=()=>{const v=$('#mNm').value.trim().slice(0,20);if(!v)return toast('Enter a name');if(fb){fb.upd({name:v});toast('Name saved')}else toast('Log in first')};
+const logout=()=>{store.set('diamonds',0);store.set('coins',0);store.set('owned','[]');(AUTH?AUTH.U.signOut(AUTH.auth):Promise.resolve()).then(()=>location.reload())};
+$('#bMe').onclick=()=>show('me');$('#mOut').onclick=logout;$('#lOut').onclick=logout;
+$('#mCp').onclick=()=>{try{navigator.clipboard.writeText(ME.pid||'')}catch(e){}toast('UID copied')};
+const em=()=>$('#auE').value.trim().toLowerCase(),pw=()=>$('#auW').value;
+const aerr=e=>toast({'auth/invalid-credential':'Wrong email or password','auth/email-already-in-use':'Email already registered. Please log in.','auth/weak-password':'Password must be at least 6 characters','auth/invalid-email':'Invalid email','auth/missing-password':'Enter a password','auth/too-many-requests':'Too many tries. Wait a bit.','auth/operation-not-allowed':'Enable Email/Password in Firebase Authentication','auth/network-request-failed':'No internet connection'}[e.code]||'Error: '+e.code);
+$('#auL').onclick=()=>AUTH&&AUTH.U.signInWithEmailAndPassword(AUTH.auth,em(),pw()).catch(aerr);
+$('#auS').onclick=()=>{if(!AUTH)return;const{U,auth}=AUTH,u=auth.currentUser;
+  (u&&u.isAnonymous?U.linkWithCredential(u,U.EmailAuthProvider.credential(em(),pw())).then(()=>location.reload()):U.createUserWithEmailAndPassword(auth,em(),pw())).catch(aerr)};
+$('#auF').onclick=()=>{if(!AUTH)return;if(!em())return toast('Enter your email first');AUTH.U.sendPasswordResetEmail(AUTH.auth,em()).then(()=>toast('Password reset link sent to your email')).catch(aerr)};
+
+bal(false);ADS.apply();sWnd();
+
+// ---------- Firebase sync (optional: works offline-local if firebase-config.js is not filled) ----------
+let fb=null,first=true;
+function lock(t,p){$('#lT').textContent=t;$('#lP').textContent=p;$('#lock').style.display='flex'}
+const firebaseConfig={apiKey:"AIzaSyDOIuCO_25Ha92h-1_8ykO8oJa-W6stO5E",authDomain:"dimondm-37d1d.firebaseapp.com",projectId:"dimondm-37d1d",storageBucket:"dimondm-37d1d.firebasestorage.app",messagingSenderId:"251399306860",appId:"1:251399306860:web:9e37865119c299a236a249"};
+async function fbInit(){try{
+  const c=firebaseConfig;if(!c.apiKey||String(c.apiKey).startsWith('YOUR')){toast('⚠️ Firebase config বসানো হয়নি — গেম চলছে, কিন্তু ডাটা সেভ হবে না');return}
+  const V='https://www.gstatic.com/firebasejs/10.12.2/',A=await import(V+'firebase-app.js'),U=await import(V+'firebase-auth.js'),F=await import(V+'firebase-firestore.js');
+  const app=A.initializeApp(c),auth=U.getAuth(app),db=F.getFirestore(app);AUTH={U,auth};
+  const user=await new Promise(r=>{const off=U.onAuthStateChanged(auth,u=>{if(u&&!u.isAnonymous){off();r(u)}else{$('#auth').classList.add('on');$('#auP').textContent=u?'Sign up to keep your progress':'Log in or create an account'}})});
+  $('#auth').classList.remove('on');
+  const uid=user.uid,ref=F.doc(db,'users',uid),ex=await F.getDoc(ref);
+  if(!ex.exists())await F.setDoc(ref,{pid:String(100000000+rnd(900000000)),email:user.email,coins:0,diamonds:0,owned:[],banned:false,createdAt:F.serverTimestamp()});
+  else if(!ex.data().email)await F.updateDoc(ref,{email:user.email});
+  fb={log:(col,d)=>F.addDoc(F.collection(db,col),{...d,uid,pid:$('#pid').textContent.replace('UID: ',''),at:F.serverTimestamp()}).catch(()=>{}),upd:d=>F.updateDoc(ref,d).catch(e=>toast('Sync failed')),inc:F.increment,arr:F.arrayUnion};
+  F.onSnapshot(ref,s=>{const u=s.data();if(!u)return;
+    const up=!first&&!s.metadata.hasPendingWrites&&(u.diamonds>D||u.coins>C);first=false;claims={...JSON.parse(store.get('claims','{}')),...(u.claims||{})};
+    D=u.diamonds;C=u.coins;owned=u.owned||[];bal(true);renderShop();
+    $('#pid').textContent='UID: '+u.pid;ME=u;myUid=s.id;renderMe();if(u.upgraded&&!store.get('upg')){store.set('upg','1');setTimeout(showUpgrade,700)}
+    if(up)toast('🎁 You received a reward from admin');
+    if(u.banned)lock('Account suspended','Contact support for help.');});
+  F.onSnapshot(F.doc(db,'config','app'),s=>{const g=s.data()||{};
+    AD_SECONDS=g.adSeconds||5;
+    const ad=g.ads||{};ADS.on=ad.on!==false;ADS.test=ad.test!==false;ADS.bn=ad.banner!==false;ADS.ev=ad.every??2;ADS.gap=ad.gap??45;if(ad.ids)Object.assign(ADS.ids,ad.ids);
+    if(g.free)CFG.free={...CFG.free,...g.free};LINKS=g.links||{};renderMe();ADS.apply();
+    if(Array.isArray(g.wheel)&&g.wheel.length>=4&&g.wheel.length<=12){WHEEL=g.wheel.map(w=>[w.d,w.a]);drawWheel()}
+    if(g.dp&&g.dp.length)CFG.dp=g.dp;if(g.cp&&g.cp.length)CFG.cp=g.cp;if(g.ch!=null)CFG.ch=g.ch;if(g.daily)CFG.daily={...CFG.daily,...g.daily};
+    if(g.referral)CFG.referral={self:[+g.referral.self?.[0]||0,+g.referral.self?.[1]||5],ref:[+g.referral.ref?.[0]||0,+g.referral.ref?.[1]||100]};
+    if(g.missions)MISSIONS=MISSIONS.map(m=>{const x=g.missions[m.id];return x?{...m,need:+x.need||m.need,r:[+x.cur||0,+x.amt||10]}:m});
+    const lbC=$('#home [data-go=lb]');if(lbC)lbC.style.display=g.leaderboard===false?'none':'';
+    $('#ann').style.display=g.announcement?'block':'none';$('#ann').textContent=g.announcement||'';
+    if(g.maintenance)lock('Under maintenance',g.maintenanceMsg||'Please come back soon.');
+    else if($('#lT').textContent==='Under maintenance')$('#lock').style.display='none';});
+  F.onSnapshot(F.collection(db,'apps'),q=>{const l=q.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.active!==false).sort((a,b)=>(a.order||0)-(b.order||0));
+    if(l.length){APPS=l.map(a=>({id:a.id,ic:a.icon||'📱',n:a.name,d:a.desc||'',cur:+a.cur||0,p:+a.price||0,url:a.url||'',img:a.img||''}));renderShop()}});
+  F.onSnapshot(F.collection(db,'cards'),q=>{
+    const BI={spin:'[data-go=spin]',scratch:'[data-go=scratch]',apple:'[data-go=apple]',shop:'[data-go=shop]',daily:'#daily',free:'#free'};
+    $$('.card.custom').forEach(x=>x.remove());
+    Object.keys(BI).forEach((k,i)=>{const e=$(BI[k]),t=[e.querySelector('.ic'),e.querySelector('b'),e.querySelector('small')];
+      if(!e.dataset.d)e.dataset.d=JSON.stringify(t.map(x=>x.textContent));
+      const dv=JSON.parse(e.dataset.d),o=q.docs.find(d=>d.id===k),c=o?o.data():{};
+      e.style.order=c.order||i+1;e.style.display=c.active===false?'none':'';
+      setIc(t[0],c.icon||dv[0],c.img);t[1].textContent=c.title||dv[1];t[2].textContent=c.sub||dv[2]});
+    q.docs.filter(d=>!BI[d.id]&&d.data().active!==false).forEach(d=>{
+      const c=d.data(),b=document.createElement('button');b.className='card custom';b.style.order=c.order||9;
+      b.innerHTML='<span class="ic"></span><span class="tx"><b></b><small></small></span>';
+      setIc(b.querySelector('.ic'),c.icon||'⭐',c.img);b.querySelector('b').textContent=c.title||'';b.querySelector('small').textContent=c.sub||'';
+      b.onclick=()=>{
+        if(c.type==='info'){$('#iT').textContent=c.title||'';$('#iB').textContent=c.body||c.sub||'';$('#inf').classList.add('on');return}
+        if(c.type==='reward'){if(claimed(d.id,c.limit)){toast('Already claimed');return}
+          const r=[+c.rewardCur||0,+c.rewardAmt||10],got=()=>{award(r);markClaim(d.id,mk(c.limit))};
+          if(c.ad==='none'){got();bal(true);result(r)}else askAd(c.title,got,()=>{bal(true);result(r)},c.ad==='rint'?'rint':'rew');return}
+        c.url?window.open(c.url,'_blank','noopener'):toast(c.sub||c.title)};
+      $('#home').appendChild(b)});});
+}catch(e){console.warn('Firebase off:',e)}}
+fbInit();
+</script>
+</body>
+</html>
