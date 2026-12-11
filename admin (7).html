@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diamond Rewards Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --base:#EEF1F6;--lt:#FFFFFF;--dk:#C3C9D6;
+  --ink:#2B3140;--ink2:#5A6275;
+  --hot:#2B3140;--hot2:#2B3140;
+  --raise:7px 7px 16px var(--dk),-7px -7px 16px var(--lt);
+  --raise-s:4px 4px 9px var(--dk),-4px -4px 9px var(--lt);
+  --inset:inset 5px 5px 11px var(--dk),inset -5px -5px 11px var(--lt);
+  --inset-s:inset 3px 3px 7px var(--dk),inset -3px -3px 7px var(--lt);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--base)}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+#w{max-width:760px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:6px 0 16px;text-align:left}
+.top{display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;gap:12px;overflow-x:auto;padding:8px 4px 14px}
+.chip{flex:none;padding:9px 16px;border:0;border-radius:18px;background:var(--base);box-shadow:var(--raise-s);color:var(--ink);font-weight:800;cursor:pointer}
+.chip.on{box-shadow:var(--inset-s)}
+.pan{padding:18px;border-radius:24px;box-shadow:var(--raise);margin-bottom:18px}
+.pan h3{margin:0 0 12px}
+input,select,textarea{width:100%;padding:11px 14px;margin:0 0 12px;border:0;border-radius:14px;background:var(--base);box-shadow:var(--inset-s);color:var(--ink);font:inherit;font-weight:700}
+label{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin:0 0 4px 4px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.mini{min-width:0;padding:11px 16px;margin:0 8px 8px 0;border:0;border-radius:16px;background:var(--base);box-shadow:var(--raise-s);color:var(--ink);font-weight:900;cursor:pointer}
+.mini:active{box-shadow:var(--inset-s)}
+.row2{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--dk)}
+.row2 .tx{flex:1;min-width:0}.row2 small{display:block;color:var(--ink2);font-weight:700;word-break:break-all}
+.tglRow{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-weight:800}
+.hide{display:none!important}
+</style></head><body><div id="w">
+<div id="login" class="pan" style="max-width:380px;margin:60px auto"><h3>Admin login</h3>
+ <label>PIN</label><input id="pw" type="password" inputmode="numeric" autocomplete="off">
+ <button class="mini" id="go">Log in</button><p id="msg" style="font-weight:700"></p></div>
+
+<div id="main" class="hide">
+ <div class="top"><h1>💎 Admin panel</h1><button class="mini" id="out">Log out</button></div>
+ <div class="chips" id="tabs"><button class="chip on" data-t="u">Users</button><button class="chip" data-t="a">Shop apps</button><button class="chip" data-t="c">Home cards</button><button class="chip" data-t="s">Settings</button><button class="chip" data-t="cd">Promo codes</button><button class="chip" data-t="h">Activity</button></div>
+
+ <section id="u"><div class="pan"><h3>Find player</h3><label>UID or email (UID is shown in the user app)</label>
+  <input id="q" placeholder="UID or email"><button class="mini" id="find">Find</button><button class="mini" id="recent">Recent players</button><div id="ulist"></div></div>
+  <div class="pan hide" id="ubox"><h3 id="uh"></h3><p id="ub" style="font-weight:800"></p>
+   <div class="g"><div><label>🪙 Coins</label><input id="gc" type="number" min="0" value="0"></div><div><label>💎 Diamonds</label><input id="gd" type="number" min="0" value="0"></div></div>
+   <button class="mini" id="give">Give</button><button class="mini" id="take">Take away</button><button class="mini" id="ban"></button>
+   <label style="margin-top:10px">Display name (shown on leaderboard)</label><input id="gnm" maxlength="20" placeholder="Player name">
+   <button class="mini" id="snm">Save name</button>
+   <div class="tglRow"><span>✔ Verified badge (blue tick next to name)</span><button class="mini" id="vbtn">Give ✔</button></div>
+   <div class="tglRow" style="border-bottom:0"><span>👑 Upgrade (VIP crown + celebration in app)</span><button class="mini" id="ubtn">Upgrade</button></div>
+   <label style="margin-top:10px">Give a shop app for free</label><select id="ga"></select><button class="mini" id="gapp">Give app</button><button class="mini" id="rapp">Remove app</button></div></section>
+
+ <section id="a" class="hide"><div class="pan"><h3>Add / edit shop app</h3><input type="hidden" id="aid">
+  <div class="g"><div><label>Icon (emoji)</label><input id="ai" value="📱"></div><div><label>Order</label><input id="ao" type="number" value="1"></div></div>
+  <label>Image link (optional — replaces the emoji)</label><input id="aim" placeholder="https://.../icon.png"><label>Name</label><input id="an"><label>Description</label><input id="ad">
+  <div class="g"><div><label>Currency</label><select id="ac"><option value="0">🪙 Coins</option><option value="1">💎 Diamonds</option></select></div><div><label>Price</label><input id="ap" type="number" min="1" value="100"></div></div>
+  <label>Download link (APK / Play Store)</label><input id="au" placeholder="https://"><button class="mini" id="asave">Save app</button></div>
+  <div class="pan"><h3>All apps</h3><div id="alist"></div></div></section>
+
+ <section id="c" class="hide"><div class="pan"><h3>Add / edit home card</h3><input type="hidden" id="cid">
+  <div class="g"><div><label>Icon (emoji)</label><input id="ci" value="⭐"></div><div><label>Order (1 = top)</label><input id="co" type="number" value="1"></div></div>
+  <label>Title</label><input id="ct"><label>Subtitle</label><input id="cs">
+  <div class="g"><div><label>Type</label><select id="cty"><option value="link">Link</option><option value="info">Info popup</option><option value="reward">Reward (claim)</option></select></div><div><label>Visible</label><select id="cac"><option value="1">Yes</option><option value="0">Hidden</option></select></div></div>
+  <label>Image link (optional — replaces the emoji)</label><input id="cim" placeholder="https://.../icon.png"><label>Popup text (info cards)</label><textarea id="cb" rows="2"></textarea><label>Link (link cards)</label><input id="cu" placeholder="https://">
+  <div class="g"><div><label>Reward currency</label><select id="cr"><option value="0">🪙 Coins (max 1000)</option><option value="1">💎 Diamonds (max 100)</option></select></div><div><label>Reward amount</label><input id="cam" type="number" value="10"></div></div>
+  <label>Claim limit</label><select id="cl"><option value="daily">Once a day</option><option value="once">Once ever</option><option value="hourly">Once an hour</option><option value="always">Unlimited</option></select>
+  <label>Ad before reward</label><select id="cad"><option value="rew">Rewarded ad</option><option value="rint">Rewarded interstitial ad</option><option value="none">No ad</option></select><button class="mini" id="csave">Save card</button></div>
+  <div class="pan"><h3>All home cards</h3><div id="clist"></div></div></section>
+
+ <section id="s" class="hide"><div class="pan"><h3>App settings</h3>
+  <label>Announcement banner (empty = hidden)</label><input id="sa">
+  <label>Video ad length (seconds)</label><input id="sd" type="number" min="1" value="5">
+  <label>Maintenance mode</label><select id="sm"><option value="0">Off</option><option value="1">On — users are locked out</option></select>
+  <label>Maintenance message</label><input id="sx"></div>
+  <div class="pan"><h3>Rewards</h3>
+  <label>Wheel segments (d = 💎, c = 🪙; even number, 4–12)</label><input id="sw">
+  <label>Scratch / apple diamond prizes</label><input id="sdp"><label>Scratch / apple coin prizes</label><input id="scp">
+  <label>Chance of a diamond prize (%)</label><input id="sch" type="number">
+  <div class="g"><div><label>Daily 💎 min</label><input id="d1" type="number"></div><div><label>Daily 💎 max</label><input id="d2" type="number"></div>
+  <div><label>Daily 🪙 min</label><input id="d3" type="number"></div><div><label>Daily 🪙 max</label><input id="d4" type="number"></div></div>
+  <label>Daily: chance of diamonds (%)</label><input id="d5" type="number">
+  <h3 style="margin-top:16px">📺 Ads (AdMob)</h3>
+  <div class="g"><div><label>Ads</label><select id="ado"><option value="1">On</option><option value="0">Off</option></select></div><div><label>Mode</label><select id="adt"><option value="1">TEST ads (safe)</option><option value="0">REAL ads (live)</option></select></div>
+  <div><label>Banner</label><select id="adb"><option value="1">On</option><option value="0">Off</option></select></div><div><label>Interstitial every N screens (0 = off)</label><input id="ade" type="number" min="0"></div>
+  <div><label>Min seconds between interstitials</label><input id="adg" type="number" min="0"></div></div>
+  <label>Banner ID</label><input id="id1"><label>Interstitial ID</label><input id="id2"><label>Rewarded Interstitial ID</label><input id="id3"><label>Rewarded ID</label><input id="id4">
+  <h3>💰 Free coins card</h3><div class="g"><div><label>Currency</label><select id="fc"><option value="0">🪙 Coins</option><option value="1">💎 Diamonds</option></select></div><div><label>Amount</label><input id="fa" type="number"></div><div><label>Cooldown (minutes)</label><input id="fd" type="number"></div></div>
+  <h3>🔗 Links</h3><label>Privacy policy link</label><input id="lp" placeholder="https://"><label>Support link (https:// or mailto:)</label><input id="ls">
+  <h3>🏆 Leaderboard, missions &amp; referral</h3>
+  <div class="g"><div><label>Leaderboard</label><select id="lbo"><option value="1">Show</option><option value="0">Hide</option></select></div><div><label>Referral bonus — new player gets (cur,amount)</label><input id="r1" placeholder="1,5"></div></div>
+  <label>Referral bonus — friend who invited gets (cur,amount)</label><input id="r2" placeholder="0,100">
+  <label>Missions (id:need:currency:amount, comma separated)</label><input id="msc" placeholder="spin:3:0:30, scratch:2:1:2, apple:2:0:25">
+  <button class="mini" id="ssave">Save all settings</button></div></section>
+ <section id="cd" class="hide"><div class="pan"><h3>Create promo code</h3>
+  <label>Code (players type this in the app)</label><input id="pc" placeholder="e.g. DIAMOND50" style="text-transform:uppercase">
+  <div class="g"><div><label>Currency</label><select id="pcur"><option value="0">🪙 Coins</option><option value="1">💎 Diamonds</option></select></div><div><label>Amount</label><input id="pamt" type="number" value="50"></div>
+  <div><label>Max uses</label><input id="pmax" type="number" value="100"></div><div><label>Active</label><select id="pact"><option value="1">Yes</option><option value="0">Disabled</option></select></div></div>
+  <button class="mini" id="psave">Save code</button></div>
+  <div class="pan"><h3>All codes</h3><div id="clist2"></div></div></section>
+
+ <section id="h" class="hide"><div class="pan"><h3>📊 Stats</h3><div id="hstat">Loading…</div></div>
+ <div class="pan"><h3>Recent purchases</h3><div id="plist"></div></div>
+ <div class="pan"><h3>🎟 Promo redemptions</h3><div id="rlist"></div></div>
+ <div class="pan"><h3>Admin gifts log</h3><div id="glist"></div></div></section>
+ <p id="note" style="font-weight:800"></p>
+</div></div>
+
+<script type="module">
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const say=t=>{$('#note').textContent=t;setTimeout(()=>$('#note').textContent='',4000)};
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+// ⬇️⬇️ এখানে আপনার Firebase তথ্য বসান (Firebase Console → Project settings → Web app) ⬇️⬇️
+const firebaseConfig={apiKey:"AIzaSyDOIuCO_25Ha92h-1_8ykO8oJa-W6stO5E",authDomain:"dimondm-37d1d.firebaseapp.com",databaseURL:"https://dimondm-37d1d-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"dimondm-37d1d",storageBucket:"dimondm-37d1d.firebasestorage.app",messagingSenderId:"251399306860",appId:"1:251399306860:web:9e37865119c299a236a249",measurementId:"G-NCYYPR35X2"};
+const adminEmail="admin@diamondrewards.app"; // আপনার ইমেইল দিন
+const requirePin=true; // false করলে পিন ছাড়াই ঢুকা যাবে (টেস্টের জন্য)
+let c=firebaseConfig;
+if(!c||String(c.apiKey).startsWith('YOUR')){$('#msg').textContent='নিচের firebaseConfig-এ আপনার Firebase তথ্য বসান।';throw 0}
+let A,U,F;try{[A,U,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')])}catch(e){$('#msg').textContent='Could not load Firebase. Check the internet and open this page from your hosted link, not from a file on the phone.';throw e}
+const auth=U.getAuth(A.initializeApp(c)),db=F.getFirestore();
+const {doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,runTransaction,serverTimestamp}=F;
+const clamp=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
+
+let tried=0;
+const login=async(pin)=>{const em=adminEmail,pw=pin+'-drp',m=$('#msg');m.textContent='Signing in…';
+  try{await U.signInWithEmailAndPassword(auth,em,pw)}catch(e){
+    if(['auth/invalid-credential','auth/user-not-found','auth/invalid-login-credentials'].includes(e.code)){
+      try{await U.createUserWithEmailAndPassword(auth,em,pw)}catch(e2){m.textContent=e2.code==='auth/email-already-in-use'?'Wrong PIN.':'Error: '+e2.code}
+    }else m.textContent=e.code==='auth/operation-not-allowed'?'Turn on Email/Password in Firebase > Authentication > Sign-in method.':'Error: '+e.code}};
+$('#go').onclick=()=>login($('#pw').value);
+$('#out').onclick=()=>U.signOut(auth);
+U.onAuthStateChanged(auth,async u=>{
+  $('#login').classList.toggle('hide',!!u);$('#main').classList.add('hide');if(!u){if(requirePin===false&&!tried){tried=1;login('0177')}return}
+  const ok=(await getDoc(doc(db,'admins',u.uid))).exists();
+  if(!ok){$('#login').classList.remove('hide');$('#msg').textContent='Not an admin. Add a document in the "admins" collection with this ID: '+u.uid;return}
+  $('#main').classList.remove('hide');recent();loadApps();fillApps();loadCards();loadCfg();loadCodes();
+});
+$$('#tabs .chip').forEach(b=>b.onclick=()=>{$$('#tabs .chip').forEach(x=>x.classList.toggle('on',x===b));['u','a','c','s','cd','h'].forEach(i=>$('#'+i).classList.toggle('hide',i!==b.dataset.t));if(b.dataset.t==='h')loadAct();if(b.dataset.t==='cd')loadCodes()});
+const esc=t=>String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+const th=(i,e)=>i?'<img src="'+esc(i)+'" style="width:34px;height:34px;border-radius:9px;object-fit:cover;vertical-align:middle">':esc(e);
+// ---- users ----
+let cur=null;
+function showUser(id,u){cur=id;window._u=u;$('#ubox').classList.remove('hide');$('#uh').textContent='UID '+u.pid+(u.email?' · '+u.email:'');
+  $('#ub').innerHTML='🪙 '+u.coins+' &nbsp; 💎 '+u.diamonds+(u.banned?' &nbsp; 🚫 (suspended)':'')+(u.verified?' &nbsp; ✔ verified':'')+(u.upgraded?' &nbsp; 👑 VIP':'');
+  $('#ban').textContent=u.banned?'Unsuspend':'Suspend';$('#gnm').value=u.name||'';$('#vbtn').textContent=u.verified?'Remove ✔':'Give ✔';$('#ubtn').textContent=u.upgraded?'Remove 👑':'Upgrade 👑'}
+function listUsers(ds){$('#ulist').innerHTML=ds.map(d=>'<div class="row2"><div class="tx"><b>'+esc(d.data().pid)+'</b><small>'+esc(d.data().email||'')+' 🪙 '+d.data().coins+' · 💎 '+d.data().diamonds+'</small></div><button class="mini" data-u="'+d.id+'">Open</button></div>').join('')||'<p>No player found.</p>';
+  $$('#ulist [data-u]').forEach((b,i)=>b.onclick=()=>showUser(ds[i].id,ds[i].data()))}
+async function recent(){listUsers((await getDocs(query(collection(db,'users'),orderBy('createdAt','desc'),limit(20)))).docs)}
+$('#recent').onclick=recent;
+$('#find').onclick=async()=>{const v=$('#q').value.trim();if(!v)return;listUsers((await getDocs(query(collection(db,'users'),where(v.includes('@')?'email':'pid','==',v.includes('@')?v.toLowerCase():v),limit(5)))).docs)};
+async function adjust(sign){
+  const dc=sign*clamp($('#gc').value,1e9),dd=sign*clamp($('#gd').value,1e9);if(!cur||(!dc&&!dd))return;
+  const ref=doc(db,'users',cur);
+  const u=await runTransaction(db,async t=>{const s=(await t.get(ref)).data();
+    const n={coins:Math.max(0,s.coins+dc),diamonds:Math.max(0,s.diamonds+dd)};t.update(ref,n);return {...s,...n}});
+  await addDoc(collection(db,'logs'),{uid:cur,pid:u.pid,coins:dc,diamonds:dd,at:serverTimestamp()});
+  showUser(cur,u);say('Done: '+(sign>0?'gave ':'took ')+Math.abs(dc)+' coins, '+Math.abs(dd)+' diamonds');recent()}
+$('#give').onclick=()=>adjust(1);$('#take').onclick=()=>adjust(-1);
+$('#ban').onclick=async()=>{const ref=doc(db,'users',cur),s=(await getDoc(ref)).data();await setDoc(ref,{banned:!s.banned},{merge:true});showUser(cur,{...s,banned:!s.banned})};
+$('#snm').onclick=async()=>{if(!cur)return say('Open a player first');await setDoc(doc(db,'users',cur),{name:$('#gnm').value.trim().slice(0,20)},{merge:true});say('Name saved')};
+$('#vbtn').onclick=async()=>{if(!cur)return;const s=(await getDoc(doc(db,'users',cur))).data(),v=!s.verified;await setDoc(doc(db,'users',cur),{verified:v},{merge:true});showUser(cur,{...s,verified:v});say(v?'Player is now verified ✔':'Verified badge removed')};
+$('#ubtn').onclick=async()=>{if(!cur)return;const s=(await getDoc(doc(db,'users',cur))).data(),v=!s.upgraded;await setDoc(doc(db,'users',cur),{upgraded:v},{merge:true});showUser(cur,{...s,upgraded:v});say(v?'Player upgraded 👑 — they will see the celebration':'Upgrade removed')};
+
+// ---- generic list helper ----
+async function loadList(col,box,line,edit){
+  const ds=(await getDocs(collection(db,col))).docs.sort((a,b)=>(a.data().order||0)-(b.data().order||0));
+  $(box).innerHTML=ds.map(d=>'<div class="row2"><div class="tx">'+line(d.data())+'</div><button class="mini" data-e="'+d.id+'">Edit</button><button class="mini" data-x="'+d.id+'">Delete</button></div>').join('')||'<p>Nothing yet.</p>';
+  $$(box+' [data-e]').forEach(b=>b.onclick=()=>edit(b.dataset.e,ds.find(d=>d.id===b.dataset.e).data()));
+  $$(box+' [data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this item?')){await deleteDoc(doc(db,col,b.dataset.x));say('Deleted');loadList(col,box,line,edit)}});
+}
+// ---- shop apps ----
+const loadApps=()=>loadList('apps','#alist',a=>th(a.img,a.icon)+' <b>'+esc(a.name)+'</b><small>'+(a.cur?'💎 ':'🪙 ')+a.price+' · '+esc(a.url||'no link')+'</small>',
+  (id,a)=>{$('#aid').value=id;$('#ai').value=a.icon;$('#ao').value=a.order||1;$('#an').value=a.name;$('#ad').value=a.desc||'';$('#ac').value=a.cur;$('#ap').value=a.price;$('#au').value=a.url||'';$('#aim').value=a.img||'';scrollTo(0,0)});
+$('#asave').onclick=async()=>{if(!$('#an').value.trim())return say('Enter a name');if($('#aim').value.trim()&&!/^https?:\/\//i.test($('#aim').value.trim()))return say('Image link must start with https://');
+  const d={icon:$('#ai').value||'📱',order:+$('#ao').value||1,name:$('#an').value.trim(),desc:$('#ad').value,cur:+$('#ac').value,price:clamp($('#ap').value,1e9)||1,url:$('#au').value.trim(),img:$('#aim').value.trim(),active:true};
+  $('#aid').value?await setDoc(doc(db,'apps',$('#aid').value),d):await addDoc(collection(db,'apps'),d);
+  $('#aid').value='';$('#an').value='';$('#ad').value='';$('#au').value='';$('#aim').value='';say('App saved');loadApps();fillApps()};
+// ---- cards ----
+const BUILTIN=[{id:'spin',icon:'🎡',title:'Spin wheel',sub:'Watch a video and spin for rewards',order:1},{id:'scratch',icon:'🎟️',title:'Scratch card',sub:'Scratch to reveal your reward',order:2},{id:'apple',icon:'🍏',title:'Pick apple',sub:'Pick an apple and try your luck',order:3},{id:'shop',icon:'🛍️',title:'Premium shop',sub:'Unlock premium apps with coins and diamonds',order:4},{id:'daily',icon:'🎁',title:'Daily bonus',sub:'One lucky box every day',order:5},{id:'free',icon:'💰',title:'Free coins',sub:'Watch a video for free coins',order:6}];
+let cardList=[];
+async function loadCards(){
+  const ds=(await getDocs(collection(db,'cards'))).docs,m=new Map(ds.map(d=>[d.id,d.data()]));
+  cardList=[...BUILTIN.map(b=>({...b,builtin:true,active:true,...(m.get(b.id)||{})})),...ds.filter(d=>!BUILTIN.some(b=>b.id===d.id)).map(d=>({id:d.id,...d.data()}))].sort((a,b)=>(a.order||0)-(b.order||0));
+  $('#clist').innerHTML=cardList.map((a,i)=>'<div class="row2"><div class="tx">'+th(a.img,a.icon)+' <b>'+esc(a.title)+'</b>'+(a.active===false?' (hidden)':'')+'<small>'+(a.builtin?'built-in':a.type==='reward'?'reward card':'link card')+' · order '+(a.order||0)+'</small></div><button class="mini" data-e="'+i+'">Edit</button><button class="mini" data-x="'+i+'">'+(a.builtin?'Reset':'Delete')+'</button></div>').join('');
+  $$('#clist [data-e]').forEach(b=>b.onclick=()=>{const a=cardList[b.dataset.e];$('#cid').value=a.id;$('#ci').value=a.icon;$('#co').value=a.order||1;$('#ct').value=a.title;$('#cs').value=a.sub||'';$('#cu').value=a.url||'';$('#cty').value=a.type||'link';$('#cac').value=a.active===false?0:1;$('#cr').value=a.rewardCur||0;$('#cam').value=a.rewardAmt||10;$('#cl').value=a.limit||'daily';$('#cim').value=a.img||'';$('#cb').value=a.body||'';$('#cad').value=a.ad||'rew';$('#cty').disabled=a.builtin;scrollTo(0,0)});
+  $$('#clist [data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Continue?')){await deleteDoc(doc(db,'cards',cardList[b.dataset.x].id));loadCards()}});
+}
+$('#csave').onclick=async()=>{if(!$('#ct').value.trim())return say('Enter a title');
+  const cur=+$('#cr').value,d={icon:$('#ci').value||'⭐',order:+$('#co').value||1,title:$('#ct').value.trim(),sub:$('#cs').value,url:$('#cu').value.trim(),type:$('#cty').value,active:$('#cac').value==='1',rewardCur:cur,rewardAmt:clamp($('#cam').value,cur?100:1000)||1,limit:$('#cl').value,img:$('#cim').value.trim(),body:$('#cb').value,ad:$('#cad').value},id=$('#cid').value;
+  id?await setDoc(doc(db,'cards',id),d):await addDoc(collection(db,'cards'),d);
+  $('#cid').value='';$('#ct').value='';$('#cs').value='';$('#cu').value='';$('#cim').value='';$('#cb').value='';$('#cty').disabled=false;say('Card saved');loadCards()};
+// ---- give app ----
+async function fillApps(){const ds=(await getDocs(collection(db,'apps'))).docs;$('#ga').innerHTML=ds.map(d=>'<option value="'+d.id+'">'+esc(d.data().name)+'</option>').join('')}
+$('#gapp').onclick=async()=>{if(!cur||!$('#ga').value)return;await setDoc(doc(db,'users',cur),{owned:F.arrayUnion($('#ga').value)},{merge:true});say('App given')};
+$('#rapp').onclick=async()=>{if(!cur||!$('#ga').value)return;await setDoc(doc(db,'users',cur),{owned:F.arrayRemove($('#ga').value)},{merge:true});say('App removed')};
+// ---- promo codes ----
+let codes=[];
+async function loadCodes(){codes=(await getDocs(collection(db,'codes'))).docs.map(d=>({id:d.id,...d.data()}));
+ $('#clist2').innerHTML=codes.map(c=>'<div class="row2"><div class="tx"><b>'+esc(c.code)+'</b><small>'+(c.cur?'💎 ':'🪙 ')+c.amt+' · used '+(c.uses||0)+'/'+(c.max||1)+(c.active===false?' · disabled':'')+'</small></div><button class="mini" data-tg="'+c.id+'">'+(c.active===false?'Enable':'Disable')+'</button><button class="mini" data-dl="'+c.id+'">Delete</button></div>').join('')||'<p>No codes yet.</p>';
+ $$('#clist2 [data-tg]').forEach(b=>b.onclick=async()=>{const c=codes.find(x=>x.id===b.dataset.tg);await setDoc(doc(db,'codes',c.id),{active:c.active===false},{merge:true});loadCodes()});
+ $$('#clist2 [data-dl]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this code?')){await deleteDoc(doc(db,'codes',b.dataset.dl));say('Code deleted');loadCodes()}})}
+$('#psave').onclick=async()=>{const code=$('#pc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<3)return say('Code must be 3+ letters/numbers');
+ if(codes.some(c=>c.code===code))return say('This code already exists');
+ await addDoc(collection(db,'codes'),{code,cur:+$('#pcur').value,amt:clamp($('#pamt').value,1000)||10,max:clamp($('#pmax').value,100000)||1,active:$('#pact').value==='1',uses:0});
+ $('#pc').value='';say('Code saved');loadCodes()};
+
+// ---- settings ----
+const DW=[{d:1,a:5},{d:0,a:20},{d:1,a:2},{d:0,a:50},{d:1,a:10},{d:0,a:10},{d:1,a:1},{d:0,a:100}];
+async function loadCfg(){const g=(await getDoc(doc(db,'config','app'))).data()||{},dl=g.daily||{};
+  $('#sa').value=g.announcement||'';$('#sd').value=g.adSeconds||5;$('#sm').value=g.maintenance?1:0;$('#sx').value=g.maintenanceMsg||'';
+  $('#sw').value=(g.wheel||DW).map(w=>(w.d?'d':'c')+w.a).join(',');$('#sdp').value=(g.dp||[1,2,3,5,10]).join(',');$('#scp').value=(g.cp||[10,20,30,50,100]).join(',');$('#sch').value=g.ch??50;
+  $('#d1').value=dl.dmin??5;$('#d2').value=dl.dmax??10;$('#d3').value=dl.cmin??50;$('#d4').value=dl.cmax??100;$('#d5').value=dl.chance??50;
+  const ad=g.ads||{},ids=ad.ids||{},fr=g.free||{},lk=g.links||{};$('#ado').value=ad.on===false?0:1;$('#adt').value=ad.test===false?0:1;$('#adb').value=ad.banner===false?0:1;$('#ade').value=ad.every??2;$('#adg').value=ad.gap??45;
+  $('#id1').value=ids.banner||'ca-app-pub-5059599889090621/7036525404';$('#id2').value=ids.inter||'ca-app-pub-5059599889090621/8730035973';$('#id3').value=ids.rint||'ca-app-pub-5059599889090621/1564706875';$('#id4').value=ids.rew||'ca-app-pub-5059599889090621/6625461866';
+  $('#fc').value=fr.cur||0;$('#fa').value=fr.amt??50;$('#fd').value=fr.cd??10;$('#lp').value=lk.privacy||'';$('#ls').value=lk.support||'';
+  $('#lbo').value=g.leaderboard===false?0:1;
+  const rf=g.referral||{};$('#r1').value=(rf.self||[1,5]).join(',');$('#r2').value=(rf.ref||[0,100]).join(',');
+  const mm=g.missions||{},mdef={spin:3,scratch:2,apple:2},mra={spin:[0,30],scratch:[1,2],apple:[0,25]};
+  $('#msc').value=['spin','scratch','apple'].map(k=>{const m=mm[k]||{};return k+':'+(m.need||mdef[k])+':'+(m.cur??mra[k][0])+':'+(m.amt??mra[k][1])}).join(', ')}
+$('#ssave').onclick=async()=>{
+  const wheel=$('#sw').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).map(x=>({d:x[0]==='d'?1:0,a:clamp(x.slice(1),x[0]==='d'?100:1000)}));
+  if(wheel.length<4||wheel.length>12||wheel.length%2||wheel.some(w=>!w.a))return say('Wheel needs an even number of segments (4–12), like d5,c20,d2,c50');
+  const list=(id,m)=>$(id).value.split(',').map(x=>clamp(x,m)).filter(Boolean),dp=list('#sdp',100),cp=list('#scp',1000);
+  if(!dp.length||!cp.length)return say('Enter at least one diamond and one coin prize');
+  const a1=clamp($('#d1').value,100),a2=Math.max(a1,clamp($('#d2').value,100)),b1=clamp($('#d3').value,1000),b2=Math.max(b1,clamp($('#d4').value,1000));
+  await setDoc(doc(db,'config','app'),{announcement:$('#sa').value,adSeconds:clamp($('#sd').value,60)||5,maintenance:$('#sm').value==='1',maintenanceMsg:$('#sx').value,
+    wheel,dp,cp,ch:clamp($('#sch').value,100),daily:{dmin:a1,dmax:a2,cmin:b1,cmax:b2,chance:clamp($('#d5').value,100)},
+    ads:{on:$('#ado').value==='1',test:$('#adt').value==='1',banner:$('#adb').value==='1',every:clamp($('#ade').value,50),gap:clamp($('#adg').value,3600),ids:{banner:$('#id1').value.trim(),inter:$('#id2').value.trim(),rint:$('#id3').value.trim(),rew:$('#id4').value.trim()}},
+    free:{cur:+$('#fc').value,amt:clamp($('#fa').value,+$('#fc').value?100:1000)||1,cd:clamp($('#fd').value,1440)},
+    leaderboard:$('#lbo').value==='1',
+    referral:(()=>{const a=$('#r1').value.split(',').map(x=>clamp(x,1000)),b=$('#r2').value.split(',').map(x=>clamp(x,1000));return{self:[a[0]?1:0,a[1]||5],ref:[b[0]?1:0,b[1]||100]}})(),
+    missions:(()=>{const ms={};$('#msc').value.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{const p=x.split(':');if(p.length===4)ms[p[0]]={need:clamp(p[1],100)||1,cur:+p[2]?1:0,amt:clamp(p[3],1000)||10}});return ms})(),
+    links:{privacy:$('#lp').value.trim(),support:$('#ls').value.trim()}},{merge:true});say('Settings saved');loadCfg()};
+// ---- activity ----
+async function loadAct(){
+  const tm=x=>x?.toDate?x.toDate().toLocaleString():'';
+  try{const{getCountFromServer}=F;const[tu,tp,tr]=await Promise.all([getCountFromServer(query(collection(db,'users'))),getCountFromServer(query(collection(db,'purchases'))),getCountFromServer(query(collection(db,'redemptions')))]);
+   $('#hstat').innerHTML='<div class="row2"><div class="tx"><b>👥 Total players: '+tu.data().count+'</b></div></div><div class="row2"><div class="tx"><b>🛒 Purchases: '+tp.data().count+'</b></div></div><div class="row2" style="border-bottom:0"><div class="tx"><b>🎟 Promo redemptions: '+tr.data().count+'</b></div></div>'}catch(e){$('#hstat').innerHTML='<p>Stats unavailable.</p>'}
+  const p=(await getDocs(query(collection(db,'purchases'),orderBy('at','desc'),limit(30)))).docs,g=(await getDocs(query(collection(db,'logs'),orderBy('at','desc'),limit(30)))).docs;
+  const r=(await getDocs(query(collection(db,'redemptions'),orderBy('at','desc'),limit(30)))).docs;
+  $('#plist').innerHTML=p.map(d=>{const x=d.data();return '<div class="row2"><div class="tx"><b>'+esc(x.app)+'</b><small>Player '+esc(x.pid)+' · '+(x.cur?'💎 ':'🪙 ')+x.price+' · '+tm(x.at)+'</small></div></div>'}).join('')||'<p>No purchases yet.</p>';
+  $('#rlist').innerHTML=r.map(d=>{const x=d.data();return '<div class="row2"><div class="tx"><b>'+esc(x.code)+'</b><small>'+(x.cur?'💎 ':'🪙 ')+x.amt+' · '+tm(x.at)+'</small></div></div>'}).join('')||'<p>No redemptions yet.</p>';
+  $('#glist').innerHTML=g.map(d=>{const x=d.data();return '<div class="row2"><div class="tx"><b>Player '+esc(x.pid)+'</b><small>🪙 '+x.coins+' · 💎 '+x.diamonds+' · '+tm(x.at)+'</small></div></div>'}).join('')||'<p>No gifts yet.</p>'}
+</script></body></html>
